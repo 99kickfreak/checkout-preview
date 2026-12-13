@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Checkout | 99KICKFREAK</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f5f4f0;color:#151515;font-family:Arial,sans-serif}
@@ -20,15 +21,18 @@ input{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;font-size:
 button{width:100%;padding:17px;border:0;border-radius:7px;background:#d7ff57;color:#151515;font-weight:bold;font-size:17px;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
 .notice{background:#fff3cd;padding:14px;border-radius:6px;font-size:14px}
-#result{padding:20px;text-align:center;overflow-wrap:anywhere}
+#result,#connectionResult{padding:20px;text-align:center;overflow-wrap:anywhere}
+#checkConnection{background:#151515;color:white}
 footer{text-align:center;padding:25px;color:#777;font-size:13px}
 </style>
 </head>
+
 <body>
 
 <header>99KICKFREAK<span>.</span></header>
 
 <main>
+
 <h1>Test checkout</h1>
 
 <p class="notice">
@@ -36,9 +40,24 @@ TEST MODE: Owner only. Sample details only.
 No real payments or orders.
 </p>
 
+<section>
+
+<h2>Razorpay Test Connection</h2>
+
+<p>Check whether the Razorpay test credentials are working.</p>
+
+<button id="checkConnection" type="button">
+Check Razorpay Connection
+</button>
+
+<div id="connectionResult" role="status"></div>
+
+</section>
+
 <form id="orderForm">
 
 <section>
+
 <h2>Sample delivery details</h2>
 
 <label>Full name</label>
@@ -58,9 +77,11 @@ No real payments or orders.
 
 <label>PIN code</label>
 <input value="000000" readonly>
+
 </section>
 
 <section>
+
 <h2>Order summary</h2>
 
 <div id="items"></div>
@@ -91,7 +112,9 @@ Save Test Order
 <div id="result" role="status"></div>
 
 </section>
+
 </form>
+
 </main>
 
 <footer>
@@ -114,9 +137,119 @@ const money = n => "₹" + n.toLocaleString("en-IN");
 const pay = document.getElementById("pay");
 const result = document.getElementById("result");
 
+const checkConnection =
+  document.getElementById("checkConnection");
+
+const connectionResult =
+  document.getElementById("connectionResult");
+
+async function requireOwner() {
+
+  const { data: { user }, error } =
+    await db.auth.getUser();
+
+  if (error || !user || user.id !== OWNER) {
+
+    throw new Error(
+      "Owner login required. Return to the shop and log in."
+    );
+
+  }
+
+  return user;
+
+}
+
+checkConnection.addEventListener("click", async () => {
+
+  checkConnection.disabled = true;
+
+  checkConnection.textContent = "Checking connection...";
+
+  connectionResult.style.color = "#151515";
+
+  connectionResult.textContent =
+    "Connecting to Razorpay Test Mode...";
+
+  try {
+
+    await requireOwner();
+
+    const { data, error } =
+      await db.functions.invoke(
+        "razorpay-create-order",
+        {
+          body: {}
+        }
+      );
+
+    if (error) {
+
+      let message = error.message;
+
+      if (error.context instanceof Response) {
+
+        try {
+
+          const details =
+            await error.context.json();
+
+          if (details.error) {
+            message = details.error;
+          }
+
+        } catch {}
+
+      }
+
+      throw new Error(message);
+
+    }
+
+    if (
+      !data ||
+      data.connected !== true ||
+      data.mode !== "TEST" ||
+      data.paymentCreated !== false
+    ) {
+
+      throw new Error(
+        "Test connection could not be confirmed."
+      );
+
+    }
+
+    connectionResult.style.color = "green";
+
+    connectionResult.textContent =
+      "Razorpay test connection successful! " +
+      "No payment created. No money charged.";
+
+    checkConnection.textContent =
+      "Connection Successful ✓";
+
+  } catch(error) {
+
+    connectionResult.style.color = "red";
+
+    connectionResult.textContent =
+      error.message || "Connection failed.";
+
+    checkConnection.textContent =
+      "Retry Connection";
+
+  } finally {
+
+    checkConnection.disabled = false;
+
+  }
+
+});
+
 let items = [];
 
 try {
+
   const data = JSON.parse(
     sessionStorage.getItem("99kickfreak-test-cart") || "[]"
   );
@@ -124,6 +257,7 @@ try {
   if (Array.isArray(data)) {
     items = data;
   }
+
 } catch(e) {}
 
 const validCart =
@@ -140,7 +274,8 @@ const validCart =
 
 if (!validCart) items = [];
 
-const price = p => p.type === "Premium" ? 1799 : 1199;
+const price = p =>
+  p.type === "Premium" ? 1799 : 1199;
 
 const total = items.reduce(
   (n,p) => n + price(p) * p.qty, 0
@@ -149,7 +284,9 @@ const total = items.reduce(
 const list = document.getElementById("items");
 
 for (const p of items) {
+
   const row = document.createElement("div");
+
   row.className = "line";
 
   const desc = document.createElement("div");
@@ -161,21 +298,31 @@ for (const p of items) {
     " · Qty " + p.qty;
 
   const amount = document.createElement("strong");
+
   amount.textContent = money(price(p) * p.qty);
 
   row.append(desc, amount);
+
   list.append(row);
+
 }
 
 if (!items.length) {
+
   list.textContent =
     "Your bag is empty or invalid. Return to the shop.";
+
 }
 
-document.getElementById("subtotal").textContent = money(total);
-document.getElementById("total").textContent = money(total);
+document.getElementById("subtotal").textContent =
+  money(total);
 
-pay.textContent = "Save Test Order — " + money(total);
+document.getElementById("total").textContent =
+  money(total);
+
+pay.textContent =
+  "Save Test Order — " + money(total);
+
 pay.disabled = !validCart;
 
 let saving = false;
@@ -189,42 +336,49 @@ document.getElementById("orderForm")
   if (!validCart || saving || saved) return;
 
   saving = true;
+
   pay.disabled = true;
+
   pay.textContent = "Saving test order...";
+
   result.textContent = "";
 
   try {
 
-    const { data: { user }, error: authError } =
-      await db.auth.getUser();
-
-    if (authError || !user || user.id !== OWNER) {
-      throw new Error(
-        "Owner login required. Return to the shop and log in."
-      );
-    }
+    await requireOwner();
 
     const orderItems = items.map(p => ({
+
       name: p.name,
+
       category: p.type.toLowerCase(),
+
       colour: p.colour || "Standard",
+
       size: String(p.size),
+
       quantity: p.qty
+
     }));
 
-    const { data, error } = await db.functions.invoke(
-      "checkout-test",
-      {
-        body: {
-          items: orderItems
+    const { data, error } =
+      await db.functions.invoke(
+        "checkout-test",
+        {
+          body: {
+            items: orderItems
+          }
         }
-      }
-    );
+      );
 
     if (error) throw error;
 
     if (!data || !data.orderId) {
-      throw new Error("Order confirmation missing.");
+
+      throw new Error(
+        "Order confirmation missing."
+      );
+
     }
 
     saved = true;
@@ -237,7 +391,9 @@ document.getElementById("orderForm")
       " | Total: " + money(Number(data.total)) +
       " | No money charged.";
 
-    sessionStorage.removeItem("99kickfreak-test-cart");
+    sessionStorage.removeItem(
+      "99kickfreak-test-cart"
+    );
 
     pay.textContent = "Test Order Saved ✓";
 
@@ -253,8 +409,12 @@ document.getElementById("orderForm")
     saving = false;
 
     if (!saved) {
+
       pay.disabled = false;
-      pay.textContent = "Save Test Order — " + money(total);
+
+      pay.textContent =
+        "Save Test Order — " + money(total);
+
     }
 
   }
@@ -262,5 +422,6 @@ document.getElementById("orderForm")
 });
 
 </script>
+
 </body>
 </html>
