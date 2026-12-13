@@ -8,22 +8,102 @@
 
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f4f0;color:#151515;font-family:Arial,sans-serif}
-header{background:#151515;color:white;padding:22px;text-align:center;font-size:25px;font-weight:900}
+body{
+  margin:0;
+  background:#f5f4f0;
+  color:#151515;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#151515;
+  color:white;
+  padding:22px;
+  text-align:center;
+  font-size:25px;
+  font-weight:900;
+}
 header span{color:#d7ff57}
-main{max-width:650px;margin:30px auto;padding:18px}
-section{background:white;padding:25px;border-radius:12px;margin-bottom:20px}
+main{
+  max-width:650px;
+  margin:30px auto;
+  padding:18px;
+}
+section{
+  background:white;
+  padding:25px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
 h1,h2{margin-top:0}
-label{display:block;margin:15px 0 6px;font-size:14px}
-input{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;font-size:16px}
-.line{display:flex;justify-content:space-between;gap:15px;margin:18px 0}
-.free{color:green;font-weight:bold}
-button{width:100%;padding:17px;border:0;border-radius:7px;background:#d7ff57;color:#151515;font-weight:bold;font-size:17px;cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
-.notice{background:#fff3cd;padding:14px;border-radius:6px;font-size:14px}
-#result,#connectionResult{padding:20px;text-align:center;overflow-wrap:anywhere}
-#checkConnection{background:#151515;color:white}
-footer{text-align:center;padding:25px;color:#777;font-size:13px}
+label{
+  display:block;
+  margin:15px 0 6px;
+  font-size:14px;
+}
+input{
+  width:100%;
+  padding:13px;
+  border:1px solid #ccc;
+  border-radius:6px;
+  font-size:16px;
+}
+.line{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin:18px 0;
+}
+.product-image{
+  width:65px;
+  height:65px;
+  object-fit:cover;
+  border-radius:6px;
+}
+.product-description{
+  flex:1;
+  font-size:14px;
+  line-height:1.6;
+}
+.free{
+  color:green;
+  font-weight:bold;
+}
+button{
+  width:100%;
+  padding:17px;
+  border:0;
+  border-radius:7px;
+  background:#d7ff57;
+  color:#151515;
+  font-weight:bold;
+  font-size:17px;
+  cursor:pointer;
+}
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.notice{
+  background:#fff3cd;
+  padding:14px;
+  border-radius:6px;
+  font-size:14px;
+  line-height:1.6;
+}
+#result{
+  padding:20px 0;
+  text-align:center;
+  overflow-wrap:anywhere;
+  line-height:1.8;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#777;
+  font-size:13px;
+}
+a{color:#151515}
 </style>
 </head>
 
@@ -36,23 +116,10 @@ footer{text-align:center;padding:25px;color:#777;font-size:13px}
 <h1>Test checkout</h1>
 
 <p class="notice">
-TEST MODE: Owner only. Sample details only.
-No real payments or orders.
+TEST MODE — Owner only.<br>
+Sample delivery details only.<br>
+No real payments or customer orders.
 </p>
-
-<section>
-
-<h2>Razorpay Test Connection</h2>
-
-<p>Check whether the Razorpay test credentials are working.</p>
-
-<button id="checkConnection" type="button">
-Check Razorpay Connection
-</button>
-
-<div id="connectionResult" role="status"></div>
-
-</section>
 
 <form id="orderForm">
 
@@ -86,27 +153,29 @@ Check Razorpay Connection
 
 <div id="items"></div>
 
-<p><a href="index.html">Return to shop</a></p>
+<p>
+  <a href="index.html">← Return to shop</a>
+</p>
 
 <div class="line">
-<span>Subtotal</span>
-<strong id="subtotal">₹0</strong>
+  <span>Subtotal</span>
+  <strong id="subtotal">₹0</strong>
 </div>
 
 <div class="line">
-<span>Delivery</span>
-<span class="free">FREE</span>
+  <span>Delivery</span>
+  <span class="free">FREE</span>
 </div>
 
 <hr>
 
 <div class="line">
-<strong>Total payable</strong>
-<strong id="total">₹0</strong>
+  <strong>Order total</strong>
+  <strong id="total">₹0</strong>
 </div>
 
 <button id="pay" type="submit" disabled>
-Save Test Order
+  Create Simulated Order
 </button>
 
 <div id="result" role="status"></div>
@@ -132,23 +201,21 @@ const db = supabase.createClient(
 
 const OWNER = "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
 
-const money = n => "₹" + n.toLocaleString("en-IN");
+const money = n =>
+  "₹" + Number(n).toLocaleString("en-IN");
 
 const pay = document.getElementById("pay");
+
 const result = document.getElementById("result");
 
-const checkConnection =
-  document.getElementById("checkConnection");
+const list = document.getElementById("items");
 
-const connectionResult =
-  document.getElementById("connectionResult");
+async function requireOwner(){
 
-async function requireOwner() {
-
-  const { data: { user }, error } =
+  const {data:{user},error} =
     await db.auth.getUser();
 
-  if (error || !user || user.id !== OWNER) {
+  if(error || !user || user.id !== OWNER){
 
     throw new Error(
       "Owner login required. Return to the shop and log in."
@@ -160,157 +227,158 @@ async function requireOwner() {
 
 }
 
-checkConnection.addEventListener("click", async () => {
+async function invokeFunction(name,body){
 
-  checkConnection.disabled = true;
+  const {data,error} =
+    await db.functions.invoke(name,{body});
 
-  checkConnection.textContent = "Checking connection...";
+  if(error){
 
-  connectionResult.style.color = "#151515";
+    let message = error.message;
 
-  connectionResult.textContent =
-    "Connecting to Razorpay Test Mode...";
+    if(error.context instanceof Response){
 
-  try {
+      try{
 
-    await requireOwner();
+        const details = await error.context.json();
 
-    const { data, error } =
-      await db.functions.invoke(
-        "razorpay-create-order",
-        {
-          body: {}
+        if(details.error){
+
+          message = details.error;
+
         }
-      );
 
-    if (error) {
-
-      let message = error.message;
-
-      if (error.context instanceof Response) {
-
-        try {
-
-          const details =
-            await error.context.json();
-
-          if (details.error) {
-            message = details.error;
-          }
-
-        } catch {}
-
-      }
-
-      throw new Error(message);
+      }catch(e){}
 
     }
 
-    if (
-      !data ||
-      data.connected !== true ||
-      data.mode !== "TEST" ||
-      data.paymentCreated !== false
-    ) {
-
-      throw new Error(
-        "Test connection could not be confirmed."
-      );
-
-    }
-
-    connectionResult.style.color = "green";
-
-    connectionResult.textContent =
-      "Razorpay test connection successful! " +
-      "No payment created. No money charged.";
-
-    checkConnection.textContent =
-      "Connection Successful ✓";
-
-  } catch(error) {
-
-    connectionResult.style.color = "red";
-
-    connectionResult.textContent =
-      error.message || "Connection failed.";
-
-    checkConnection.textContent =
-      "Retry Connection";
-
-  } finally {
-
-    checkConnection.disabled = false;
+    throw new Error(message);
 
   }
 
-});
+  return data;
+
+}
 
 let items = [];
 
-try {
+try{
 
   const data = JSON.parse(
-    sessionStorage.getItem("99kickfreak-test-cart") || "[]"
+    sessionStorage.getItem(
+      "99kickfreak-test-cart"
+    ) || "[]"
   );
 
-  if (Array.isArray(data)) {
+  if(Array.isArray(data)){
+
     items = data;
+
   }
 
-} catch(e) {}
+}catch(e){}
 
 const validCart =
+
   items.length > 0 &&
+
   items.length <= 20 &&
+
   items.every(p =>
+
     p &&
+
+    typeof p.id === "string" &&
+
+    p.id.length > 0 &&
+
+    typeof p.name === "string" &&
+
     ["Simple","Premium"].includes(p.type) &&
+
     Number.isSafeInteger(p.qty) &&
+
     p.qty >= 1 &&
+
     p.qty <= 20 &&
-    ["6","7","8","9","10"].includes(String(p.size))
+
+    ["6","7","8","9","10"].includes(
+      String(p.size)
+    )
+
   );
 
-if (!validCart) items = [];
+if(!validCart){
+
+  items = [];
+
+}
 
 const price = p =>
   p.type === "Premium" ? 1799 : 1199;
 
 const total = items.reduce(
-  (n,p) => n + price(p) * p.qty, 0
+  (sum,p) => sum + price(p)*p.qty,0
 );
 
-const list = document.getElementById("items");
-
-for (const p of items) {
+for(const p of items){
 
   const row = document.createElement("div");
 
   row.className = "line";
 
+  if(typeof p.image === "string"){
+
+    try{
+
+      const url = new URL(p.image);
+
+      if(url.protocol === "https:"){
+
+        const img = document.createElement("img");
+
+        img.className = "product-image";
+
+        img.src = url.href;
+
+        img.alt = p.name;
+
+        row.append(img);
+
+      }
+
+    }catch(e){}
+
+  }
+
   const desc = document.createElement("div");
 
+  desc.className = "product-description";
+
   desc.textContent =
+
     p.name + " · " +
+
     (p.colour || "Standard") +
+
     " · UK " + p.size +
+
     " · Qty " + p.qty;
 
   const amount = document.createElement("strong");
 
-  amount.textContent = money(price(p) * p.qty);
+  amount.textContent = money(price(p)*p.qty);
 
-  row.append(desc, amount);
+  row.append(desc,amount);
 
   list.append(row);
 
 }
 
-if (!items.length) {
+if(!items.length){
 
   list.textContent =
-    "Your bag is empty or invalid. Return to the shop.";
+    "Your bag is empty or invalid. Return to the shop and add your shoes again.";
 
 }
 
@@ -321,99 +389,161 @@ document.getElementById("total").textContent =
   money(total);
 
 pay.textContent =
-  "Save Test Order — " + money(total);
+  "Create Simulated Order — " + money(total);
 
 pay.disabled = !validCart;
 
-let saving = false;
-let saved = false;
+let processing = false;
+
+let completed = false;
 
 document.getElementById("orderForm")
-.addEventListener("submit", async function(e) {
+.addEventListener("submit",async function(e){
 
   e.preventDefault();
 
-  if (!validCart || saving || saved) return;
+  if(!validCart || processing || completed){
 
-  saving = true;
+    return;
+
+  }
+
+  processing = true;
 
   pay.disabled = true;
 
-  pay.textContent = "Saving test order...";
+  pay.textContent = "Validating your order...";
 
-  result.textContent = "";
+  result.style.color = "#151515";
 
-  try {
+  result.textContent =
+    "Checking products, colours, sizes and prices.";
+
+  try{
 
     await requireOwner();
 
-    const orderItems = items.map(p => ({
+    const orderItems = items.map(p=>({
 
-      name: p.name,
+      id:p.id,
 
-      category: p.type.toLowerCase(),
+      colour:p.colour || "Standard",
 
-      colour: p.colour || "Standard",
+      size:String(p.size),
 
-      size: String(p.size),
-
-      quantity: p.qty
+      quantity:p.qty
 
     }));
 
-    const { data, error } =
-      await db.functions.invoke(
-        "checkout-test",
-        {
-          body: {
-            items: orderItems
-          }
-        }
-      );
+    const data = await invokeFunction(
+      "razorpay-test-payment",
+      {
+        items:orderItems
+      }
+    );
 
-    if (error) throw error;
+    if(
 
-    if (!data || !data.orderId) {
+      !data ||
+
+      data.mode !== "SIMULATION" ||
+
+      data.paymentCreated !== false ||
+
+      data.paymentStatus !== "simulation_only" ||
+
+      data.moneyCharged !== 0 ||
+
+      !data.orderId ||
+
+      !Number.isSafeInteger(data.total) ||
+
+      data.total !== total ||
+
+      data.subtotal !== total ||
+
+      data.delivery !== 0 ||
+
+      data.currency !== "INR" ||
+
+      data.amountInPaise !== total*100
+
+    ){
 
       throw new Error(
-        "Order confirmation missing."
+        "Order validation failed. No payment was created."
       );
 
     }
 
-    saved = true;
+    document.getElementById("subtotal").textContent =
+      money(data.subtotal);
+
+    document.getElementById("total").textContent =
+      money(data.total);
+
+    completed = true;
 
     result.style.color = "green";
 
-    result.textContent =
-      "Test order saved successfully! " +
-      "Order ID: " + data.orderId +
-      " | Total: " + money(Number(data.total)) +
-      " | No money charged.";
+    result.replaceChildren();
+
+    const heading = document.createElement("strong");
+
+    heading.textContent =
+      "✓ Simulated order created successfully!";
+
+    const details = document.createElement("p");
+
+    details.textContent =
+      "Order ID: " + data.orderId;
+
+    const amount = document.createElement("p");
+
+    amount.textContent =
+      "Verified total: " + money(data.total);
+
+    const delivery = document.createElement("p");
+
+    delivery.textContent =
+      "Delivery: FREE";
+
+    const notice = document.createElement("p");
+
+    notice.textContent =
+      "Simulation only. No real payment created. No money charged.";
+
+    result.append(
+      heading,
+      details,
+      amount,
+      delivery,
+      notice
+    );
 
     sessionStorage.removeItem(
       "99kickfreak-test-cart"
     );
 
-    pay.textContent = "Test Order Saved ✓";
+    pay.textContent = "Simulation Successful ✓";
 
-  } catch(error) {
+  }catch(error){
 
     result.style.color = "red";
 
     result.textContent =
-      error.message || "Unable to save test order.";
+      error.message || "Unable to validate order.";
 
-  } finally {
+  }finally{
 
-    saving = false;
+    processing = false;
 
-    if (!saved) {
+    if(!completed){
 
       pay.disabled = false;
 
       pay.textContent =
-        "Save Test Order — " + money(total);
+        "Retry Simulation — " + money(total);
 
     }
 
