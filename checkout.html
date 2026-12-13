@@ -1,0 +1,89 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout | 99KICKFREAK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;color:#151515;font-family:Arial,sans-serif}
+header{background:#151515;color:white;padding:22px;text-align:center;font-size:25px;font-weight:900}
+header span{color:#d7ff57}
+main{max-width:650px;margin:30px auto;padding:18px}
+section{background:white;padding:25px;border-radius:12px;margin-bottom:20px}
+h1,h2{margin-top:0}
+label{display:block;margin:15px 0 6px;font-size:14px}
+input,select{width:100%;padding:13px;border:1px solid #ccc;border-radius:6px;font-size:16px}
+.line{display:flex;justify-content:space-between;gap:15px;margin:18px 0}
+.free{color:green;font-weight:bold}
+button{width:100%;padding:17px;border:0;border-radius:7px;background:#d7ff57;color:#151515;font-weight:bold;font-size:17px;cursor:pointer}
+.notice{background:#fff3cd;padding:14px;border-radius:6px;font-size:14px}
+#result{padding:20px;text-align:center}
+footer{text-align:center;padding:25px;color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<header>99KICKFREAK<span>.</span></header>
+<main>
+<h1>Test checkout</h1>
+<p class="notice">TEST MODE: Sample details only. No real payments or orders.</p>
+<form id="orderForm">
+<section>
+<h2>Sample delivery details</h2>
+<label>Full name</label>
+<input value="Test Customer" readonly>
+<label>Mobile number</label>
+<input value="0000000000" readonly>
+<label>Email address</label>
+<input value="customer@example.com" readonly>
+<label>Delivery address</label>
+<input value="Sample address" readonly>
+<label>City and state</label>
+<input value="Sample city" readonly>
+<label>PIN code</label>
+<input value="000000" readonly>
+</section>
+<section>
+<h2>Order summary</h2>
+<div id="items"></div><p><a href="index.html">Return to shop</a></p>
+<div class="line">
+<span>Subtotal</span>
+<strong id="subtotal">₹1,199</strong>
+</div>
+<div class="line">
+<span>Delivery</span>
+<span class="free">FREE</span>
+</div>
+<hr>
+<div class="line">
+<strong>Total payable</strong>
+<strong id="total">₹1,199</strong>
+</div>
+<button id="pay" type="submit">Simulate payment — ₹1,199</button>
+<div id="result" role="status"></div>
+</section>
+</form>
+</main>
+<footer>© 2026 99KICKFREAK. All rights reserved.</footer>
+<script>
+const money=n=>"₹"+n.toLocaleString("en-IN");
+let items=[];try{const data=JSON.parse(sessionStorage.getItem("99kickfreak-test-cart")||"[]");if(Array.isArray(data))items=data.filter(p=>p&&["Simple","Premium"].includes(p.type)&&Number.isSafeInteger(p.qty)&&p.qty>0&&["6","7","8","9","10"].includes(String(p.size)));}catch(e){}
+const price=p=>p.type==="Premium"?1799:1199;
+const total=items.reduce((n,p)=>n+price(p)*p.qty,0);
+const list=document.getElementById("items");
+for(const p of items){const row=document.createElement("div");row.className="line";const desc=document.createElement("div");desc.textContent=p.name+" · "+(p.colour||"Standard")+" · UK "+p.size+" · Qty "+p.qty;const amount=document.createElement("strong");amount.textContent=money(price(p)*p.qty);row.append(desc,amount);list.append(row);}
+if(!items.length)list.textContent="Your bag is empty. Return to the shop to select shoes.";
+document.getElementById("subtotal").textContent=money(total);
+document.getElementById("total").textContent=money(total);
+document.getElementById("pay").textContent="Simulate payment — "+money(total);
+document.getElementById("pay").disabled=!items.length;
+document.getElementById("orderForm").addEventListener("submit",function(e){
+e.preventDefault();
+if(!items.length)return;
+document.getElementById("result").textContent="Test successful! No money charged and no real order placed.";
+});
+
+</script>
+</body>
+</html>

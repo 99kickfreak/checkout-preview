@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>99KICKFREAK — Shoes for your everyday</title>
+<style>
+:root{--bg:#f5f4f0;--ink:#151515;--muted:#777;--lime:#d7ff57;--line:#deded8}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,input,select{font:inherit}button{cursor:pointer}.announce{background:var(--lime);text-align:center;padding:10px;font-size:10px;letter-spacing:.15em;font-weight:800;text-transform:uppercase}.header{height:74px;padding:0 6vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#f5f4f0ed;backdrop-filter:blur(12px);z-index:5}.logo{font-size:25px;font-weight:1000;letter-spacing:-1.7px;text-decoration:none;color:var(--ink)}.logo span{color:#799b28}.nav{display:flex;gap:28px}.nav a{font-size:12px;text-decoration:none;color:var(--ink)}.header-actions{display:flex;gap:9px}.outline,.bag{border:1px solid var(--ink);background:transparent;border-radius:30px;padding:10px 15px;font-size:11px}.bag{background:var(--ink);color:#fff}.outline:hover{background:var(--lime)}.hero{margin:22px 3vw 0;background:#171917;color:white;min-height:440px;display:grid;grid-template-columns:1fr 1fr;align-items:center;overflow:hidden}.hero-copy{padding:60px 9%}.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#a9c96a;font-weight:800}.hero h1{font-size:clamp(52px,7.5vw,100px);line-height:.86;letter-spacing:-.08em;margin:22px 0;font-weight:1000}.hero p{max-width:360px;color:#c5c7c1;font-size:14px;line-height:1.75}.hero-visual{height:100%;min-height:390px;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 50% 48%,#596149,#171917 65%)}.hero-visual:before{content:"99";font-size:clamp(170px,25vw,340px);font-weight:1000;letter-spacing:-.12em;color:#ffffff0b;position:absolute}.hero-shoe{font-size:clamp(130px,20vw,250px);transform:rotate(-25deg);filter:drop-shadow(0 25px 18px #0009);position:relative}.hero-cta{display:inline-block;background:var(--lime);color:#111;text-decoration:none;padding:15px 23px;margin-top:16px;font-size:11px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.perks{display:flex;justify-content:space-around;gap:15px;flex-wrap:wrap;padding:18px 5vw;border-bottom:1px solid var(--line);font-size:10px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}.perks span:before{content:"✳";color:#799b28;margin-right:9px}.section{padding:65px 6vw}.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}.heading h2{font-size:clamp(34px,4vw,48px);letter-spacing:-.07em;margin:9px 0 0}.heading p{font-size:12px;color:var(--muted)}.eyebrow.dark{color:#6c8b2e}.price-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:25px 0}.price-box{background:#e8e9e2;padding:17px 20px;display:flex;justify-content:space-between;align-items:center}.price-box strong{font-size:22px;letter-spacing:-1px}.price-box span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#62665c}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:24px 0}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;border-radius:25px;padding:9px 15px;font-size:11px}.filter.active,.filter:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.search{border:1px solid var(--line);border-radius:25px;background:#fff;padding:11px 14px;font-size:12px;outline:none;width:210px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.product{animation:up .4s both;min-width:0}@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.photo{height:245px;background:#e9e9e3;display:grid;place-items:center;overflow:hidden;position:relative}.photo img{width:100%;height:100%;object-fit:cover;transition:transform .35s}.product:hover .photo img{transform:scale(1.05)}.type-label{position:absolute;top:12px;left:12px;background:var(--lime);padding:7px 9px;font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}.product-info{display:flex;justify-content:space-between;gap:8px;padding:13px 1px}.product-info h3{font-size:13px;margin:0 0 5px}.product-info small{color:var(--muted);font-size:10px}.price{font-size:13px;font-weight:900;white-space:nowrap}.size-label{display:block;margin:0 0 6px;font-size:9px;font-weight:800;letter-spacing:.12em}.size-select{width:100%;padding:10px;border:1px solid var(--line);background:#fff;margin-bottom:8px;font-size:11px}.add{width:100%;border:1px solid var(--ink);background:transparent;padding:11px;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}.add:hover{background:var(--ink);color:white}.empty{grid-column:1/-1;text-align:center;padding:55px;color:var(--muted)}.admin{background:#e9ebe3;margin:0 3vw 65px;padding:30px 4%;}.admin-top{display:flex;justify-content:space-between;align-items:center;gap:15px}.admin h2{font-size:26px;letter-spacing:-.06em;margin:5px 0}.admin p{font-size:12px;color:#64685f;line-height:1.6}.admin-form{display:grid;grid-template-columns:1.3fr 1fr 1fr auto;gap:10px;align-items:end;margin-top:20px}.field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;font-weight:bold;margin-bottom:7px}.field input,.field select{width:100%;padding:12px;border:1px solid #d0d2c9;background:#fff;font-size:12px;min-width:0}.upload{border:0;background:var(--ink);color:#fff;padding:13px 18px;font-size:11px;font-weight:bold;text-transform:uppercase}.admin-hint{font-size:10px!important;color:#72766b!important;margin-bottom:0}.remove{border:0;background:transparent;color:#9b3838;text-decoration:underline;font-size:10px;padding:0}.footer{padding:28px 6vw;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:10px}.backdrop{position:fixed;inset:0;background:#0008;z-index:9;opacity:0;pointer-events:none;transition:.25s}.backdrop.open{opacity:1;pointer-events:auto}.drawer{position:fixed;right:0;top:0;height:100%;width:min(410px,100%);background:var(--bg);z-index:10;padding:24px;display:flex;flex-direction:column;transform:translateX(100%);transition:.3s}.drawer.open{transform:translateX(0)}.drawer-head{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:17px}.drawer-head h2{font-size:26px;margin:0}.close{font-size:24px;border:0;background:none}.cart-lines{overflow:auto;flex:1}.cart-row{display:flex;justify-content:space-between;gap:10px;padding:16px 0;border-bottom:1px solid var(--line);font-size:12px}.cart-row small{display:block;color:var(--muted);margin-top:5px}.qty{display:flex;align-items:center;gap:9px;margin-top:9px}.qty button{width:23px;height:23px;border:1px solid var(--line);border-radius:50%;background:transparent}.cart-bottom{border-top:1px solid var(--line);padding-top:16px}.subtotal{display:flex;justify-content:space-between;font-size:14px}.checkout{width:100%;border:0;background:var(--lime);padding:15px;margin-top:15px;font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.1em}.fine{text-align:center;color:var(--muted);font-size:10px;margin-top:9px}.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:#171917;color:white;padding:12px 18px;font-size:11px;opacity:0;transition:.2s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.admin-form{grid-template-columns:1fr 1fr}.hero{min-height:390px}}
+@media(max-width:600px){.header{height:64px;padding:0 4vw}.nav{display:none}.logo{font-size:22px}.outline{display:none}.hero{grid-template-columns:1fr;margin:12px 3vw 0}.hero-copy{padding:42px 8% 10px}.hero h1{font-size:62px}.hero-visual{min-height:220px}.hero-shoe{font-size:145px}.perks{justify-content:center}.section{padding:48px 5vw}.heading{display:block}.heading p{margin-top:9px}.price-strip{gap:7px}.price-box{padding:13px 10px;display:block}.price-box strong{display:block;margin-top:7px;font-size:20px}.toolbar{flex-direction:column;align-items:stretch}.search{width:100%}.grid{gap:20px 11px}.photo{height:155px}.product-info h3{font-size:11px}.admin{padding:24px 6%;margin-bottom:45px}.admin-top{display:block}.admin-form{grid-template-columns:1fr}.footer{flex-direction:column;padding:24px 5vw}}
+</style>
+</head>
+<body>
+<div class="announce">WELCOME TO 99KICKFREAK · STEP UP YOUR STYLE</div>
+<header class="header"><a class="logo" href="#">99KICKFREAK<span>.</span></a><nav class="nav"><a href="#shop">Shop all</a><a href="#shop" data-category="Simple">Simple shoes</a><a href="#shop" data-category="Premium">Premium shoes</a><a href="#add-shoes">Add products</a></nav><div class="header-actions"><button class="outline" onclick="document.getElementById('add-shoes').scrollIntoView({behavior:'smooth'})">＋ Add shoes</button><button class="bag" id="openCart">Bag (<span id="count">0</span>)</button></div></header>
+<main>
+<section class="hero"><div class="hero-copy"><div class="eyebrow">Your style. Your stride.</div><h1>FRESH<br>KICKS.<br>FAIR PRICE.</h1><p>Find your next favourite pair at 99KICKFREAK. Simple styles, premium picks, and one easy place to shop.</p><a class="hero-cta" href="#shop">Shop shoes&nbsp; ↗</a></div><div class="hero-visual"><div class="hero-shoe">👟</div></div></section>
+<div class="perks"><span>Simple shoes ₹1,199</span><span>Premium shoes ₹1,799</span><span>Easy shopping</span></div>
+<section class="section" id="shop"><div class="heading"><div><div class="eyebrow dark">THE COLLECTION</div><h2>Find your pair.</h2></div><p>One fixed price for each collection.</p></div>
+<div class="price-strip"><div class="price-box"><span>Simple shoes</span><strong>₹1,199</strong></div><div class="price-box"><span>Premium shoes</span><strong>₹1,799</strong></div></div>
+<div class="toolbar"><div class="filters" id="filters"><button class="filter active" data-filter="All">All shoes</button><button class="filter" data-filter="Simple">Simple · ₹1,199</button><button class="filter" data-filter="Premium">Premium · ₹1,799</button></div><input class="search" id="search" type="search" placeholder="Search shoes..." aria-label="Search shoes"></div><div class="grid" id="grid"></div></section>
+<section class="admin" id="add-shoes"><div class="admin-top"><div><div class="eyebrow dark">STORE OWNER AREA</div><h2>Add your shoe photos</h2><p>Choose a shoe image, select Simple or Premium, and add it to your shop. The price is set automatically.</p></div></div>
+<form class="admin-form" id="loginForm"><div class="field"><label for="ownerEmail">Owner email</label><input id="ownerEmail" type="email" required></div><div class="field"><label for="ownerPassword">Password</label><input id="ownerPassword" type="password" required></div><button class="upload">Owner login</button></form><button id="logout" class="upload" hidden>Log out</button><form class="admin-form" id="uploadForm" style="display:none"><div class="field"><label>Colour photos (one or more)</label><div id="variants"></div><button type="button" id="addVariant">+ Add colour</button></div><div class="field"><label for="shoeType">Shoe category</label><select id="shoeType"><option value="Simple">Simple — ₹1,199</option><option value="Premium">Premium — ₹1,799</option></select></div><div class="field"><label for="shoeName">Shoe name (optional)</label><input id="shoeName" type="text" placeholder="e.g. White Street Sneaker"></div><button class="upload" type="submit">＋ Add shoe</button></form><p class="admin-hint">Sign in as the store owner to publish products for all customers.</p></section>
+</main>
+<footer class="footer"><a class="logo" href="#">99KICKFREAK<span>.</span></a><span>© 2026 99KICKFREAK. All rights reserved.</span><span>Contact&nbsp; · &nbsp;Shipping&nbsp; · &nbsp;Returns</span></footer>
+<div class="backdrop" id="backdrop"></div><aside class="drawer" id="drawer" aria-label="Shopping bag"><div class="drawer-head"><h2>Your bag</h2><button class="close" id="closeCart">×</button></div><div class="cart-lines" id="cartLines"></div><div class="cart-bottom"><div class="subtotal"><span>Subtotal</span><strong id="subtotal">₹0</strong></div><button class="checkout" id="checkout">Proceed to checkout (test)</button><button class="checkout" id="waCheckout" style="margin-top:8px;background:#168746;color:white">Order via WhatsApp</button><div class="fine">Free delivery · Checkout is a simulation only.</div></div></aside><div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=supabase.createClient("https://bdnzyeuurlsmtvguauhx.supabase.co","sb_publishable__bviNFXnruGKSCOy7fJaDQ_YqDoTtha");
+const OWNER="da7ec534-cba5-4714-b0e1-0d48ddb38f72";
+let owner=false;
+const FIXED={Simple:1199,Premium:1799};
+let products=[];
+let cart={},filter="All",nextId=3;
+const $=id=>document.getElementById(id),money=n=>"₹"+n.toLocaleString("en-IN");
+function toast(s){$("toast").textContent=s;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1900)}
+function render(){
+ const q=$("search").value.toLowerCase();
+ const list=products.filter(p=>(filter==="All"||p.type===filter)&&p.name.toLowerCase().includes(q));
+ $("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*45}ms"><div class="photo">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}">`:`<span style="font-size:90px">${p.emoji||"👟"}</span>`}<span class="type-label">${p.type}</span></div><div class="product-info"><div><h3>${escapeHtml(p.name)}</h3><small>${p.type} shoes</small></div><span class="price">${money(p.price)}</span></div>${p.colours.length?`<label class="size-label" for="colour-${p.id}">SELECT COLOUR</label><select class="size-select" id="colour-${p.id}" data-colour="${p.id}">${p.colours.map((v,j)=>`<option value="${j}">${escapeHtml(v.name)}</option>`).join("")}</select>`:""}<label class="size-label" for="size-${p.id}">SELECT UK SIZE</label><select class="size-select" id="size-${p.id}" data-size-for="${p.id}" aria-label="Select UK shoe size"><option value="">Choose your size</option><option value="6">UK 6</option><option value="7">UK 7</option><option value="8">UK 8</option><option value="9">UK 9</option><option value="10">UK 10</option></select><button class="add" data-add="${p.id}">Add to bag +</button><button class="add whatsapp-order" data-wa="${p.id}" style="margin-top:7px;background:#d7ff57;border-color:#d7ff57;color:#151515">Order on WhatsApp ↗</button></article>`).join(""):'<div class="empty">No shoes found. Check back soon.</div>';
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function updateCart(){
+ const entries=Object.keys(cart).flatMap(key=>{const [id,size,colour]=JSON.parse(key);const p=products.find(x=>x.id===id);return p?[{...p,key,size,colour}]:[]}),count=Object.values(cart).reduce((a,b)=>a+b,0);
+ $("count").textContent=count;
+ $("cartLines").innerHTML=entries.length?entries.map(p=>`<div class="cart-row"><div><strong>${escapeHtml(p.name)}</strong><small>${p.type} · UK ${p.size} · ${escapeHtml(p.colour)} · ${money(p.price)}</small><div class="qty"><button data-qty="${escapeHtml(p.key)}" data-d="-1">−</button><span>${cart[p.key]}</span><button data-qty="${escapeHtml(p.key)}" data-d="1">+</button></div></div><strong>${money(p.price*cart[p.key])}</strong></div>`).join(""):'<div class="empty">Your bag is empty.<br>Find a pair you love.</div>';
+ $("subtotal").textContent=money(entries.reduce((sum,p)=>sum+p.price*cart[p.key],0));
+}
+function openCart(){$("drawer").classList.add("open");$("backdrop").classList.add("open")}
+function closeCart(){$("drawer").classList.remove("open");$("backdrop").classList.remove("open")}
+$("filters").addEventListener("click",e=>{let b=e.target.closest("[data-filter]");if(!b)return;filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+document.querySelectorAll("[data-category]").forEach(a=>a.addEventListener("click",()=>{filter=a.dataset.category;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===filter));render()}));
+$("search").addEventListener("input",render);
+$("grid").addEventListener("click",e=>{let w=e.target.closest("[data-wa]");if(w){let p=products.find(x=>x.id===w.dataset.wa);if(!p)return;let size=$("size-"+p.id).value;if(!size){toast("Please select a UK shoe size first.");$("size-"+p.id).focus();return;}let msg=`Hi 99KICKFREAK! I would like to order: ${p.name} (${p.type}), ${p.colours.length?"Colour "+p.colours[Number($("colour-"+p.id).value)].name+", ":""}UK size ${size}, for ${money(p.price)}. Please share the next steps.`;window.open("https://wa.me/919326622707?text="+encodeURIComponent(msg),"_blank","noopener");return;}let b=e.target.closest("[data-add]");if(!b)return;let p=products.find(x=>x.id===b.dataset.add);let size=$("size-"+p.id).value;if(!size){toast("Choose a UK size first");return;}let colour=p.colours.length?p.colours[Number($("colour-"+p.id).value)].name:"";let id=JSON.stringify([p.id,size,colour]);cart[id]=(cart[id]||0)+1;updateCart();toast("Added to your bag")});
+$("cartLines").addEventListener("click",e=>{let b=e.target.closest("[data-qty]");if(!b)return;let id=b.dataset.qty;cart[id]=(cart[id]||0)+ +b.dataset.d;if(cart[id]<=0)delete cart[id];updateCart()});
+$("openCart").addEventListener("click",openCart);$("closeCart").addEventListener("click",closeCart);$("backdrop").addEventListener("click",closeCart);
+$("checkout").addEventListener("click",()=>{if(!Object.keys(cart).length){toast("Your bag is empty");return;}const items=Object.keys(cart).flatMap(key=>{const [id,size,colour]=JSON.parse(key);const p=products.find(x=>x.id===id);return p?[{name:p.name,type:p.type,size,colour,qty:cart[key],image:p.colours.find(v=>v.name===colour)?.image||p.image}]:[];});try{sessionStorage.setItem("99kickfreak-test-cart",JSON.stringify(items));window.location.href="checkout.html";}catch(e){toast("Unable to open test checkout");}});
+$("waCheckout").addEventListener("click",()=>{const items=Object.keys(cart).flatMap(key=>{const [id,size,colour]=JSON.parse(key);const p=products.find(x=>x.id===id);return p?[p.name+" | "+colour+" | UK "+size+" | Qty "+cart[key]+" | "+money(p.price*cart[key])]:[];});if(!items.length){toast("Your bag is empty");return;}window.open("https://wa.me/919326622707?text="+encodeURIComponent("Hi 99KICKFREAK! I would like to order:\n"+items.join("\n")+"\nPlease share the next steps."),"_blank","noopener");});async function loadProducts(){
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+ if(error){$("grid").textContent="Could not load products. Please refresh.";return false;}
+ products=data.map(p=>({id:p.id,name:p.name,type:p.category,price:p.price,image:p.image_url,colours:Array.isArray(p.colours)?p.colours.filter(v=>v&&typeof v.name==="string"&&typeof v.image==="string"):[]}));
+ render();updateCart();return true;
+}
+function setOwner(session){
+ owner=session?.user?.id===OWNER;
+ $("loginForm").style.display=owner?"none":"grid";
+ $("uploadForm").style.display=owner?"grid":"none";
+ $("logout").hidden=!owner;
+}
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const {data,error}=await db.auth.signInWithPassword({email:$("ownerEmail").value,password:$("ownerPassword").value});
+ $("ownerPassword").value="";
+ if(error){toast(error.message);return;}
+ if(data.user.id!==OWNER){await db.auth.signOut();toast("Owner access only.");return;}
+ setOwner(data.session);toast("Signed in");
+});
+$("logout").onclick=async()=>{await db.auth.signOut();setOwner(null)};
+db.auth.onAuthStateChange((event,session)=>setOwner(session));
+$("grid").addEventListener("change",e=>{const id=e.target.dataset.colour;if(!id)return;const p=products.find(x=>x.id===id);const img=e.target.closest("article").querySelector("img");if(img&&p)img.src=p.colours[Number(e.target.value)].image;});
+function addVariant(name=""){const row=document.createElement("div");row.style.marginBottom="8px";row.innerHTML='<input class="variant-name" placeholder="Colour name" required maxlength="40"><input class="variant-file" type="file" accept="image/jpeg,image/png,image/webp" required><button type="button" class="remove">Remove</button>';row.querySelector("input").value=name;row.querySelector("button").onclick=()=>row.remove();$("variants").append(row);}
+$("addVariant").onclick=()=>addVariant();
+addVariant("Grey");
+$("uploadForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!owner)return;
+ const rows=[...$("variants").children].map(row=>({name:row.querySelector(".variant-name").value.trim(),file:row.querySelector(".variant-file").files[0]}));
+ const extensions={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+ if(!rows.length||rows.some(v=>!v.name||!v.file||!extensions[v.file.type]||v.file.size>5*1024*1024)||new Set(rows.map(v=>v.name.toLowerCase())).size!==rows.length){toast("Use unique colour names and JPG, PNG or WebP under 5 MB.");return;}
+ const button=e.target.querySelector('button[type="submit"]');button.disabled=true;
+ const type=$("shoeType").value;
+ const name=$("shoeName").value.trim()||type+" Shoe "+(products.filter(p=>p.type===type).length+1);
+ const paths=[];let saved=false;
+ try{
+ const colours=[];
+ for(const {name,file} of rows){const path=crypto.randomUUID()+"."+extensions[file.type];const {error}=await db.storage.from("shoe-images").upload(path,file,{contentType:file.type});if(error)throw error;paths.push(path);colours.push({name,image:db.storage.from("shoe-images").getPublicUrl(path).data.publicUrl});}
+ const result=await db.from("products").insert({name,category:type,image_url:colours[0].image,colours});
+ if(result.error)throw result.error;
+ saved=true;
+ e.target.reset();$("variants").replaceChildren();addVariant();const loaded=await loadProducts();toast(loaded?"Shoe published!":"Shoe saved. Refresh to view.");
+ }catch(error){if(!saved&&paths.length)await db.storage.from("shoe-images").remove(paths);toast(error.message||"Upload failed");}finally{button.disabled=false;}
+});
+loadProducts();updateCart();const testBtn = document.createElement("button");
+testBtn.textContent = "Save Test Order";
+testBtn.style.padding = "15px";
+document.getElementById("add-shoes").appendChild(testBtn);
+
+testBtn.onclick = async () => {
+  if (!owner) {
+    alert("Owner login required");
+    return;
+  }
+
+  const { data, error } = await db.functions.invoke(
+    "checkout-test",
+    {
+      body: {
+        category: "premium",
+        quantity: 2
+      }
+    }
+  );
+
+  alert(error ? error.message : JSON.stringify(data));
+};
+</script>
+</body></html>
