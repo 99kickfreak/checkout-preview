@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | 99KICKFREAK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4f0;font-family:Arial,sans-serif;color:#151515}
+header{background:#151515;color:white;padding:22px;font-size:24px;font-weight:900}
+header span{color:#d7ff57}
+main{max-width:1200px;margin:auto;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:15px;margin:24px 0}
+.card{background:white;padding:24px;border-radius:12px}
+.card strong{display:block;font-size:30px;margin-top:12px}
+input,select,button{padding:12px;border:1px solid #ddd;border-radius:7px;font-size:14px}
+button{background:#d7ff57;color:#151515;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.tablebox{overflow:auto;background:white;border-radius:12px}
+table{width:100%;border-collapse:collapse;min-width:850px}
+th,td{text-align:left;padding:16px;border-bottom:1px solid #eee;vertical-align:top}
+th{background:#151515;color:white}
+.notice{background:#fff3cd;padding:15px;border-radius:8px}
+#message{padding:15px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>99KICKFREAK<span>.</span> ADMIN</header>
+
+<main>
+<h1>Order Dashboard</h1>
+<p class="notice">TEST MODE — No real payments or orders.</p>
+
+<div id="message" role="status">Checking owner access...</div>
+
+<div id="dashboard" hidden>
+<div class="cards">
+<div class="card">Total Orders<strong id="count">0</strong></div>
+<div class="card">Test Order Value<strong id="revenue">₹0</strong></div>
+<div class="card">Pending Orders<strong id="pending">0</strong></div>
+<div class="card">Delivered<strong id="delivered">0</strong></div>
+</div>
+
+<div class="toolbar">
+<input id="search" placeholder="Search orders or shoes">
+<select id="filter">
+<option value="">All statuses</option>
+<option>Pending</option>
+<option>Confirmed</option>
+<option>Shipped</option>
+<option>Delivered</option>
+<option>Cancelled</option>
+</select>
+<button id="refresh">Refresh Orders</button>
+<button id="logout">Logout</button>
+</div>
+
+<div class="tablebox">
+<table>
+<thead>
+<tr>
+<th>Order ID / Date</th>
+<th>Customer</th>
+<th>Products</th>
+<th>Total</th>
+<th>Payment</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="orders"></tbody>
+</table>
+</div>
+</div>
+
+<p><a href="index.html">Return to shop</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db = supabase.createClient(
+"https://bdnzyeuurlsmtvguauhx.supabase.co",
+"sb_publishable__bviNFXnruGKSCOy7fJaDQ_YqDoTtha"
+);
+
+const OWNER = "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
+const $ = id => document.getElementById(id);
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const statuses = ["Pending","Confirmed","Shipped","Delivered","Cancelled"];
+
+let orders = [];
+
+async function checkOwner(){
+const {data:{user},error} = await db.auth.getUser();
+return !error && user && user.id === OWNER;
+}
+
+async function loadOrders(){
+if(!await checkOwner()){
+$("dashboard").hidden = true;
+$("message").textContent = "Owner login required. Return to the shop and log in.";
+return;
+}
+
+$("dashboard").hidden = false;
+$("message").textContent = "Loading orders...";
+
+const {data,error} = await db
+.from("test_orders")
+.select("id,created_at,customer_name,items,total,payment_status,order_status")
+.order("created_at",{ascending:false});
+
+if(error){
+$("message").textContent = error.message;
+return;
+}
+
+orders = data || [];
+$("message").textContent = "Owner access verified.";
+render();
+}
+
+function render(){
+$("count").textContent = orders.length;
+$("revenue").textContent = money(orders.reduce((n,o)=>n+Number(o.total||0),0));
+$("pending").textContent = orders.filter(o=>o.order_status==="Pending").length;
+$("delivered").textContent = orders.filter(o=>o.order_status==="Delivered").length;
+
+const query = $("search").value.toLowerCase();
+const filter = $("filter").value;
+$("orders").replaceChildren();
+
+for(const order of orders){
+if(filter && order.order_status!==filter) continue;
+if(!JSON.stringify(order).toLowerCase().includes(query)) continue;
+
+const tr = document.createElement("tr");
+
+function cell(value){
+const td = document.createElement("td");
+td.textContent = value;
+tr.appendChild(td);
+return td;
+}
+
+cell(order.id.slice(0,8)+" / "+new Date(order.created_at).toLocaleString("en-IN"));
+cell(order.customer_name || "Test Customer");
+
+const products = Array.isArray(order.items) ? order.items : [];
+
+cell(products.map(p=>
+(p.name || "Test Shoe")+
+" | "+(p.colour || "Standard")+
+" | UK "+(p.size || "-")+
+" | Qty "+p.quantity
+).join("\n")).style.whiteSpace="pre-line";
+
+cell(money(order.total));
+cell(order.payment_status);
+
+const td = cell("");
+const select = document.createElement("select");
+
+for(const status of statuses){
+const option = document.createElement("option");
+option.value = status;
+option.textContent = status;
+select.appendChild(option);
+}
+
+select.value = order.order_status;
+
+select.addEventListener("change",async()=>{
+select.disabled = true;
+
+try{
+if(!await checkOwner()) throw new Error("Owner login required");
+
+const {data,error} = await db.from("test_orders")
+.update({order_status:select.value})
+.eq("id",order.id)
+.select("id")
+.single();
+
+if(error) throw error;
+if(!data) throw new Error("Update not confirmed");
+
+await loadOrders();
+
+}catch(error){
+$("message").textContent = error.message;
+select.value = order.order_status;
+}finally{
+select.disabled = false;
+}
+});
+
+td.appendChild(select);
+$("orders").appendChild(tr);
+}
+}
+
+$("search").addEventListener("input",render);
+$("filter").addEventListener("change",render);
+$("refresh").addEventListener("click",loadOrders);
+
+$("logout").addEventListener("click",async()=>{
+await db.auth.signOut();
+location.href="index.html";
+});
+
+loadOrders();
+</script>
+</body>
+</html>
