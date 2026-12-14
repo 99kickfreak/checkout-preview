@@ -967,7 +967,7 @@ function render(){
         if(error) throw error;
         if(!data || data.order_status !== next) throw new Error("Update not confirmed");
         await loadOrders();
-      } catch(error) { $("message").textContent = error.message; }
+      } catch(error) {   console.error("Shipping save failed:", error);   alert("Shipping save failed: " + error.message); }
       finally { updating = false; save.disabled = false; $("refresh").disabled = false; }
     };
 
