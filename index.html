@@ -531,6 +531,10 @@ footer a{color:white}
     Log out
   </button>
 
+  <button class="upload" id="manageOrders" type="button" hidden>
+    Manage Orders
+  </button>
+
   <form class="admin-form" id="uploadForm"
     style="display:none">
 
@@ -1045,6 +1049,7 @@ function setOwner(session){
     owner ? "grid" : "none";
 
   $("logout").hidden = !owner;
+  $("manageOrders").hidden = !owner;
 
 }
 
@@ -1080,6 +1085,10 @@ $("loginForm").addEventListener("submit",async e=>{
   toast("Signed in");
 
 });
+
+$("manageOrders").onclick = ()=>{
+  if(owner) window.location.href = "/admin-orders.html";
+};
 
 $("logout").onclick = async ()=>{
 
