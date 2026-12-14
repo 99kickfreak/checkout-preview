@@ -214,6 +214,7 @@ a{color:#151515}
 }
 .shipping{display:grid;gap:8px;margin-top:10px;min-width:210px}
 .shipping input,.shipping select{width:100%;min-width:0}
+.supplier{display:grid;gap:8px;min-width:240px}.supplier select{width:100%}.supplier .details{margin:0}
 </style>
 </head>
 
@@ -343,6 +344,7 @@ a{color:#151515}
   <th>Total</th>
   <th>Razorpay Test Payment</th>
   <th>Order Status / Shipping (Test)</th>
+  <th>Supplier (Simulation)</th>
 </tr>
 
 </thead>
@@ -485,7 +487,7 @@ async function loadOrders(){
 
         fetchAll(
           "test_orders",
-          "id,created_at,customer_name,items,total,payment_status,order_status,courier_name,tracking_number,dispatched_at,delivered_at"
+          "id,created_at,customer_name,items,total,payment_status,order_status,courier_name,tracking_number,dispatched_at,delivered_at,supplier_status,supplier_requested_at,supplier_reference,stock_released_at"
         ),
 
         fetchAll(
@@ -705,7 +707,7 @@ function render(){
     const td =
       document.createElement("td");
 
-    td.colSpan = 6;
+    td.colSpan = 7;
 
     td.className = "empty";
 
@@ -975,6 +977,45 @@ function render(){
     };
 
 
+    const supplierCell = cell("");
+    const panel = document.createElement("div");
+    panel.className = "supplier";
+    supplierCell.appendChild(panel);
+    const current = order.supplier_status || "Not Requested";
+    addDetails(panel, "Supplier status: " + current);
+    if(order.supplier_reference) addDetails(panel, "Reference: " + order.supplier_reference);
+    if(order.supplier_requested_at) addDetails(panel, "Requested: " + new Date(order.supplier_requested_at).toLocaleString("en-IN"));
+    const nextStatus = {"Not Requested":"Requested", "Requested":"Accepted", "Accepted":"Dispatched"}[current];
+    const eligible = paymentStatus(order) === "verified" && !order.stock_released_at && order.order_status !== "Cancelled";
+    if(!eligible) addDetails(panel, "Requires verified test payment and an active order.");
+    if(eligible && nextStatus){
+      const preview = document.createElement("details");
+      const heading = document.createElement("summary");
+      heading.textContent = "View fictional supplier request";
+      preview.appendChild(heading);
+      addDetails(preview, "SANDBOX ONLY — no message or shipment");
+      addDetails(preview, "Recipient: Test Customer | Phone: 0000000000 | Address: Sample Test Address, Test City");
+      for(const item of products) addDetails(preview, `${item.name || "Test Shoe"} | ${item.colour || "Standard"} | UK ${item.size || "-"} | Qty ${item.quantity}`);
+      panel.appendChild(preview);
+      const request = document.createElement("button");
+      request.textContent = current === "Not Requested" ? "Request Supplier (Test)" : "Simulate " + nextStatus;
+      panel.appendChild(request);
+      request.onclick = async () => {
+        if(updating || loading) return;
+        updating = true; request.disabled = true; $("refresh").disabled = true;
+        try {
+          if(!await checkOwner()) { clearDashboard(); throw new Error("Owner login required"); }
+          const patch = {supplier_status:nextStatus, supplier_requested_at:order.supplier_requested_at || new Date().toISOString(), supplier_reference:order.supplier_reference || "TEST-SUP-" + order.id};
+          const {data,error} = await db.from("test_orders").update(patch).eq("id",order.id).eq("supplier_status",current).eq("order_status",order.order_status).is("stock_released_at",null).select("id,supplier_status,supplier_requested_at,supplier_reference").single();
+          if(error) throw error;
+          if(data?.supplier_status !== nextStatus) throw new Error("Supplier update not confirmed");
+          Object.assign(order,data);
+          await loadOrders();
+          alert("Simulated supplier status saved. No real request sent.");
+        } catch(error) { alert("Supplier update failed: " + (error.message || String(error))); }
+        finally { updating = false; request.disabled = false; $("refresh").disabled = false; }
+      };
+    }
     $("orders").appendChild(tr);
 
   }
