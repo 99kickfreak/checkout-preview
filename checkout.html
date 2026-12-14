@@ -919,6 +919,40 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     link.href = "index.html";
     link.textContent = "Continue Shopping";
     link.style.cssText = "display:block;text-align:center;background:#d7ff57;padding:17px;border-radius:7px;font-weight:bold;text-decoration:none";
+    const emailPreview = document.createElement("details");
+    emailPreview.style.cssText = "margin:20px 0;border:1px solid #ddd;border-radius:8px;padding:16px;background:#fff";
+    const emailToggle = document.createElement("summary");
+    emailToggle.textContent = "Preview Confirmation Email (Test)";
+    emailToggle.style.cssText = "cursor:pointer;font-weight:bold";
+    emailPreview.append(emailToggle);
+    const emailBody = document.createElement("div");
+    emailBody.style.cssText = "margin-top:16px;line-height:1.7;overflow-wrap:anywhere";
+    const brand = document.createElement("h2");
+    brand.textContent = "99KICKFREAK.";
+    brand.style.cssText = "background:#151515;color:#d7ff57;padding:18px;border-radius:6px";
+    emailBody.append(brand);
+    const emailLines = [
+      "PREVIEW ONLY — No email sent",
+      "To: customer@example.com",
+      "Subject: Your 99KICKFREAK test order is confirmed!",
+      "Hello Test Customer,",
+      "Thank you for shopping with 99KICKFREAK!",
+      "Order ID: " + savedOrder.orderId,
+      "Confirmation date: " + new Date().toLocaleDateString("en-IN"),
+      ...items.map(p => p.name + " | " + (p.colour || "Standard") + " | UK " + p.size + " | Qty " + p.qty + " | " + money(price(p)*p.qty)),
+      "Order total: " + money(total),
+      "Payment: Sandbox verified. Actual money charged: ₹0.",
+      "Delivery: Free (simulated). Example estimate: 7–10 business days.",
+      "No real shipment will occur.",
+      "Thank you, The 99KICKFREAK Team"
+    ];
+    for(const line of emailLines){
+      const paragraph = document.createElement("p");
+      paragraph.textContent = line;
+      emailBody.append(paragraph);
+    }
+    emailPreview.append(emailBody);
+    confirmation.append(emailPreview);
     confirmation.append(link);
     const form = document.getElementById("orderForm");
     form.after(confirmation);
