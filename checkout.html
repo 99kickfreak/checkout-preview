@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,12 +7,14 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
   margin:0;
   background:#f5f4f0;
   color:#151515;
   font-family:Arial,sans-serif;
 }
+
 header{
   background:#151515;
   color:white;
@@ -22,31 +23,52 @@ header{
   font-size:25px;
   font-weight:900;
 }
+
 header span{color:#d7ff57}
+
 main{
-  max-width:650px;
+  max-width:750px;
   margin:30px auto;
   padding:18px;
 }
+
 section{
   background:white;
   padding:25px;
   border-radius:12px;
   margin-bottom:20px;
 }
+
 h1,h2{margin-top:0}
+
 label{
   display:block;
   margin:15px 0 6px;
   font-size:14px;
+  font-weight:600;
 }
-input{
+
+input,textarea{
   width:100%;
   padding:13px;
   border:1px solid #ccc;
   border-radius:6px;
   font-size:16px;
+  font-family:inherit;
+  background:#fafafa;
 }
+
+textarea{
+  resize:vertical;
+  min-height:80px;
+}
+
+.fields{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+}
+
 .line{
   display:flex;
   justify-content:space-between;
@@ -54,21 +76,25 @@ input{
   gap:15px;
   margin:18px 0;
 }
+
 .product-image{
-  width:65px;
-  height:65px;
+  width:75px;
+  height:75px;
   object-fit:cover;
-  border-radius:6px;
+  border-radius:8px;
 }
+
 .product-description{
   flex:1;
   font-size:14px;
   line-height:1.6;
 }
+
 .free{
   color:green;
   font-weight:bold;
 }
+
 button{
   width:100%;
   padding:17px;
@@ -79,11 +105,18 @@ button{
   font-weight:bold;
   font-size:17px;
   cursor:pointer;
+  transition:0.2s;
 }
+
+button:hover:not(:disabled){
+  background:#c6ef40;
+}
+
 button:disabled{
   opacity:.5;
   cursor:not-allowed;
 }
+
 .notice{
   background:#fff3cd;
   padding:14px;
@@ -91,19 +124,52 @@ button:disabled{
   font-size:14px;
   line-height:1.6;
 }
+
+.delivery-info{
+  background:#f3f7ed;
+  padding:15px;
+  border-radius:8px;
+  margin-top:20px;
+  font-size:14px;
+  line-height:1.7;
+}
+
 #result{
   padding:20px 0;
   text-align:center;
   overflow-wrap:anywhere;
   line-height:1.8;
 }
+
 footer{
   text-align:center;
   padding:25px;
   color:#777;
   font-size:13px;
 }
+
 a{color:#151515}
+
+@media(max-width:550px){
+  main{
+    margin:15px auto;
+    padding:12px;
+  }
+
+  section{
+    padding:18px;
+  }
+
+  .fields{
+    grid-template-columns:1fr;
+    gap:0;
+  }
+
+  .product-image{
+    width:55px;
+    height:55px;
+  }
+}
 </style>
 </head>
 
@@ -113,44 +179,71 @@ a{color:#151515}
 
 <main>
 
-<h1>Test checkout</h1>
+<h1>Checkout</h1>
 
 <p class="notice">
-TEST MODE — Owner only.<br>
-Sample delivery details only.<br>
-Duplicate-order protection enabled.<br>
-No real payments or customer orders.
+  TEST MODE — Owner only.<br>
+  Sample delivery details only.<br>
+  No real payments or customer orders.
 </p>
 
 <form id="orderForm">
 
 <section>
 
-<h2>Sample delivery details</h2>
+<h2>1. Delivery details</h2>
 
-<label>Full name</label>
-<input value="Test Customer" readonly>
+<label for="customerName">Full name</label>
+<input id="customerName" value="Test Customer" readonly>
 
-<label>Mobile number</label>
-<input value="0000000000" readonly>
+<div class="fields">
 
-<label>Email address</label>
-<input value="customer@example.com" readonly>
+<div>
+<label for="phone">Mobile number</label>
+<input id="phone" type="tel" value="0000000000" readonly>
+</div>
 
-<label>Delivery address</label>
-<input value="Sample address" readonly>
+<div>
+<label for="email">Email address</label>
+<input id="email" type="email" value="customer@example.com" readonly>
+</div>
 
-<label>City and state</label>
-<input value="Sample city" readonly>
+</div>
 
-<label>PIN code</label>
-<input value="000000" readonly>
+<label for="address">House / Flat number and street</label>
+<textarea id="address" readonly>Sample delivery address</textarea>
+
+<label for="landmark">Landmark (Optional)</label>
+<input id="landmark" value="Sample landmark" readonly>
+
+<div class="fields">
+
+<div>
+<label for="city">City</label>
+<input id="city" value="Sample city" readonly>
+</div>
+
+<div>
+<label for="state">State</label>
+<input id="state" value="Maharashtra" readonly>
+</div>
+
+</div>
+
+<label for="pincode">PIN code</label>
+<input id="pincode" value="000000" readonly>
+
+<div class="delivery-info">
+  <strong>Free delivery</strong><br>
+  Estimated delivery: 7–10 business days.<br>
+  Available across serviceable locations in India.
+</div>
 
 </section>
 
 <section>
 
-<h2>Order summary</h2>
+<h2>2. Order summary</h2>
 
 <div id="items"></div>
 
@@ -175,6 +268,17 @@ No real payments or customer orders.
   <strong id="total">₹0</strong>
 </div>
 
+</section>
+
+<section>
+
+<h2>3. Payment</h2>
+
+<p class="notice">
+  Payment simulation only.
+  No money will be charged.
+</p>
+
 <button id="pay" type="submit" disabled>
   Create Simulated Order
 </button>
@@ -188,7 +292,25 @@ No real payments or customer orders.
 </main>
 
 <footer>
-© 2026 99KICKFREAK. All rights reserved.
+
+<p>© 2026 99KICKFREAK. All rights reserved.</p>
+
+<a href="https://99kickfreak.github.io/policies.html#privacy">
+Privacy
+</a>
+&nbsp; | &nbsp;
+<a href="https://99kickfreak.github.io/policies.html#terms">
+Terms
+</a>
+&nbsp; | &nbsp;
+<a href="https://99kickfreak.github.io/policies.html#refund">
+Returns
+</a>
+&nbsp; | &nbsp;
+<a href="https://99kickfreak.github.io/policies.html#shipping">
+Shipping
+</a>
+
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -327,8 +449,6 @@ const total = items.reduce(
   (sum,p) => sum + price(p)*p.qty,0
 );
 
-// Prepare validated cart request.
-
 const orderItems = items.map(p=>({
 
   id:p.id.toLowerCase(),
@@ -340,8 +460,6 @@ const orderItems = items.map(p=>({
   quantity:p.qty
 
 }));
-
-// Create a consistent cart signature.
 
 function cartSignature(cart){
 
@@ -362,8 +480,6 @@ function cartSignature(cart){
   );
 
 }
-
-// Retain the same request ID during retries.
 
 function getRequestId(){
 
@@ -449,15 +565,21 @@ for(const p of items){
 
   desc.className = "product-description";
 
-  desc.textContent =
+  const name = document.createElement("strong");
 
-    p.name + " · " +
+  name.textContent = p.name;
+
+  const details = document.createElement("div");
+
+  details.textContent =
 
     (p.colour || "Standard") +
 
     " · UK " + p.size +
 
     " · Qty " + p.qty;
+
+  desc.append(name,details);
 
   const amount = document.createElement("strong");
 
@@ -520,7 +642,9 @@ document.getElementById("orderForm")
     const requestId = getRequestId();
 
     const data = await invokeFunction(
+
       "razorpay-test-payment",
+
       {
 
         requestId:requestId,
@@ -528,6 +652,7 @@ document.getElementById("orderForm")
         items:orderItems
 
       }
+
     );
 
     if(
@@ -665,9 +790,6 @@ document.getElementById("orderForm")
 
     result.textContent =
       error.message || "Unable to validate order.";
-
-    // Keep the request ID so retries cannot
-    // create another order for the same request.
 
   }finally{
 
