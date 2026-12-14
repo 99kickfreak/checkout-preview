@@ -253,7 +253,7 @@ a{color:#151515}
 </div>
 
 <div class="card">
-  Verified Razorpay Test Value
+  Verified Razorpay Test Value (Gross)
   <strong id="mockValue">₹0</strong>
 </div>
 
@@ -487,12 +487,12 @@ async function loadOrders(){
 
         fetchAll(
           "test_orders",
-          "id,created_at,customer_name,items,total,payment_status,order_status,courier_name,tracking_number,dispatched_at,delivered_at,supplier_status,supplier_requested_at,supplier_reference,stock_released_at"
+          "id,created_at,customer_name,items,total,payment_status,order_status,courier_name,tracking_number,dispatched_at,delivered_at,supplier_status,supplier_requested_at,supplier_reference,stock_released_at,stock_reserved_at,cancelled_at,cancellation_reason"
         ),
 
         fetchAll(
           "razorpay_test_orders",
-          "local_order_id,razorpay_order_id,razorpay_payment_id,amount_paise,currency,status,created_at,verified_at"
+          "local_order_id,razorpay_order_id,razorpay_payment_id,amount_paise,currency,status,created_at,verified_at,refund_status,refund_amount_paise,refunded_at,refund_reference"
         )
 
       ]);
@@ -905,7 +905,7 @@ function render(){
       "Order status for "+order.id
     );
 
-    for(const status of statuses){
+    for(const status of statuses.filter(s => s !== "Cancelled" || order.order_status === "Cancelled")){
 
       const option =
         document.createElement("option");
@@ -940,7 +940,36 @@ function render(){
     td.appendChild(shipping);
     if(order.dispatched_at) addDetails(td, "Dispatched (test): " + new Date(order.dispatched_at).toLocaleString("en-IN"));
     if(order.delivered_at) addDetails(td, "Delivered (test): " + new Date(order.delivered_at).toLocaleString("en-IN"));
+    if(order.order_status === "Cancelled") {
+      select.disabled = courier.disabled = tracking.disabled = save.disabled = true;
+      if(order.cancelled_at) addDetails(td, "Cancelled: " + new Date(order.cancelled_at).toLocaleString("en-IN"));
+      if(order.cancellation_reason) addDetails(td, order.cancellation_reason);
+    }
+    if(order.payment?.refund_status === "simulated_refunded") {
+      addDetails(paymentCell, "Simulated refund: " + money(order.payment.refund_amount_paise / 100));
+      addDetails(paymentCell, "No real money refunded");
+    }
+    if(["Pending", "Packed"].includes(order.order_status) && order.payment_status === "simulation_only" && order.stock_reserved_at && order.supplier_status === "Not Requested" && (!order.payment || (order.payment.status === "verified" && order.payment.refund_status === "not_requested"))) {
+      const cancel = document.createElement("button");
+      cancel.textContent = "Cancel Order (Test)";
+      shipping.appendChild(cancel);
+      cancel.onclick = async () => {
+        if(updating || loading) return;
+        if(!confirm("Cancel this sandbox order? Any refund is simulated only.")) return;
+        updating = true; cancel.disabled = true; $("refresh").disabled = true;
+        try {
+          if(!await checkOwner()) throw new Error("Owner login required");
+          const {data,error} = await db.functions.invoke("cancel-order-test", {body:{orderId:order.id,reason:"Owner requested sandbox cancellation"}});
+          if(error) throw error;
+          if(data?.mode !== "TEST" || data.orderId !== order.id || data.cancelled !== true || data.realMoneyRefunded !== 0 || data.actualInventoryChanged !== false) throw new Error("Cancellation response not confirmed");
+          await loadOrders();
+          alert("Sandbox cancellation recorded. No real refund issued.");
+        } catch(error) { alert("Cancellation not confirmed: " + (error.message || String(error)) + ". Refresh orders before retrying."); }
+        finally { updating = false; cancel.disabled = false; $("refresh").disabled = false; }
+      };
+    }
     save.onclick = async () => {
+      if(order.order_status === "Cancelled" || select.value === "Cancelled") return;
       if(updating || loading) { alert("Please wait for the current operation to finish."); return; }
       const next = select.value;
       const track = tracking.value.trim();
