@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -48,7 +49,7 @@ label{
   font-weight:600;
 }
 
-input,textarea{
+input,textarea,select{
   width:100%;
   padding:13px;
   border:1px solid #ccc;
@@ -105,7 +106,8 @@ button{
   font-weight:bold;
   font-size:17px;
   cursor:pointer;
-  transition:0.2s;
+  transition:.2s;
+  margin-top:18px;
 }
 
 button:hover:not(:disabled){
@@ -141,6 +143,41 @@ button:disabled{
   line-height:1.8;
 }
 
+.success{
+  background:#edf8ee;
+  color:#17652b;
+  border-radius:12px;
+  padding:25px 15px;
+  margin-top:20px;
+}
+
+.failure{
+  background:#fff0f0;
+  color:#a51d1d;
+  border-radius:12px;
+  padding:25px 15px;
+  margin-top:20px;
+}
+
+.status-icon{
+  font-size:48px;
+  font-weight:bold;
+}
+
+.spinner{
+  width:35px;
+  height:35px;
+  margin:20px auto;
+  border:4px solid #eee;
+  border-top-color:#151515;
+  border-radius:50%;
+  animation:spin .8s linear infinite;
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
 footer{
   text-align:center;
   padding:25px;
@@ -149,6 +186,10 @@ footer{
 }
 
 a{color:#151515}
+
+@media(prefers-reduced-motion:reduce){
+  .spinner{animation:none}
+}
 
 @media(max-width:550px){
   main{
@@ -182,7 +223,7 @@ a{color:#151515}
 <h1>Checkout</h1>
 
 <p class="notice">
-  TEST MODE — Owner only.<br>
+  MOCK MODE — Owner only.<br>
   Sample delivery details only.<br>
   No real payments or customer orders.
 </p>
@@ -275,15 +316,30 @@ a{color:#151515}
 <h2>3. Payment</h2>
 
 <p class="notice">
-  Payment simulation only.
-  No money will be charged.
+  This is a mock payment demonstration.
+  No bank, card, UPI or real payment
+  provider will be contacted.
 </p>
 
+<label for="outcome">
+  Select simulated payment outcome
+</label>
+
+<select id="outcome">
+  <option value="success">
+    Successful payment
+  </option>
+
+  <option value="failure">
+    Failed payment
+  </option>
+</select>
+
 <button id="pay" type="submit" disabled>
-  Create Simulated Order
+  Pay Now (Mock)
 </button>
 
-<div id="result" role="status"></div>
+<div id="result" role="status" aria-live="polite"></div>
 
 </section>
 
@@ -310,6 +366,10 @@ Returns
 <a href="https://99kickfreak.github.io/policies.html#shipping">
 Shipping
 </a>
+&nbsp; | &nbsp;
+<a href="https://99kickfreak.github.io/policies.html#contact">
+Contact
+</a>
 
 </footer>
 
@@ -322,11 +382,14 @@ const db = supabase.createClient(
   "sb_publishable__bviNFXnruGKSCOy7fJaDQ_YqDoTtha"
 );
 
-const OWNER = "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
+const OWNER =
+  "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
 
-const CART_KEY = "99kickfreak-test-cart";
+const CART_KEY =
+  "99kickfreak-test-cart";
 
-const REQUEST_KEY = "99kickfreak-checkout-request";
+const REQUEST_KEY =
+  "99kickfreak-checkout-request";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -334,16 +397,24 @@ const uuidPattern =
 const money = n =>
   "₹" + Number(n).toLocaleString("en-IN");
 
-const pay = document.getElementById("pay");
+const pay =
+  document.getElementById("pay");
 
-const result = document.getElementById("result");
+const result =
+  document.getElementById("result");
 
-const list = document.getElementById("items");
+const list =
+  document.getElementById("items");
+
+const outcome =
+  document.getElementById("outcome");
 
 async function requireOwner(){
 
-  const {data:{user},error} =
-    await db.auth.getUser();
+  const {
+    data:{user},
+    error
+  } = await db.auth.getUser();
 
   if(error || !user || user.id !== OWNER){
 
@@ -370,12 +441,11 @@ async function invokeFunction(name,body){
 
       try{
 
-        const details = await error.context.json();
+        const details =
+          await error.context.json();
 
         if(details.error){
-
           message = details.error;
-
         }
 
       }catch(e){}
@@ -399,9 +469,7 @@ try{
   );
 
   if(Array.isArray(data)){
-
     items = data;
-
   }
 
 }catch(e){}
@@ -437,9 +505,7 @@ const validCart =
   );
 
 if(!validCart){
-
   items = [];
-
 }
 
 const price = p =>
@@ -483,7 +549,8 @@ function cartSignature(cart){
 
 function getRequestId(){
 
-  const signature = cartSignature(orderItems);
+  const signature =
+    cartSignature(orderItems);
 
   let previous = null;
 
@@ -533,7 +600,8 @@ function getRequestId(){
 
 for(const p of items){
 
-  const row = document.createElement("div");
+  const row =
+    document.createElement("div");
 
   row.className = "line";
 
@@ -545,7 +613,8 @@ for(const p of items){
 
       if(url.protocol === "https:"){
 
-        const img = document.createElement("img");
+        const img =
+          document.createElement("img");
 
         img.className = "product-image";
 
@@ -561,15 +630,18 @@ for(const p of items){
 
   }
 
-  const desc = document.createElement("div");
+  const desc =
+    document.createElement("div");
 
   desc.className = "product-description";
 
-  const name = document.createElement("strong");
+  const name =
+    document.createElement("strong");
 
   name.textContent = p.name;
 
-  const details = document.createElement("div");
+  const details =
+    document.createElement("div");
 
   details.textContent =
 
@@ -581,9 +653,11 @@ for(const p of items){
 
   desc.append(name,details);
 
-  const amount = document.createElement("strong");
+  const amount =
+    document.createElement("strong");
 
-  amount.textContent = money(price(p)*p.qty);
+  amount.textContent =
+    money(price(p)*p.qty);
 
   row.append(desc,amount);
 
@@ -598,27 +672,279 @@ if(!items.length){
 
 }
 
-document.getElementById("subtotal").textContent =
-  money(total);
+document.getElementById("subtotal")
+  .textContent = money(total);
 
-document.getElementById("total").textContent =
-  money(total);
+document.getElementById("total")
+  .textContent = money(total);
 
 pay.textContent =
-  "Create Simulated Order — " + money(total);
-
-pay.disabled = !validCart;
+  "Pay Now (Mock) — " + money(total);
 
 let processing = false;
 
 let completed = false;
+
+let savedOrder = null;
+
+let ownerReady = false;
+
+function showProcessing(message){
+
+  result.className = "";
+
+  result.replaceChildren();
+
+  const spinner =
+    document.createElement("div");
+
+  spinner.className = "spinner";
+
+  const text =
+    document.createElement("p");
+
+  text.textContent = message;
+
+  result.append(spinner,text);
+
+}
+
+function showResult(success,title,lines){
+
+  result.className =
+    success ? "success" : "failure";
+
+  result.replaceChildren();
+
+  const icon =
+    document.createElement("div");
+
+  icon.className = "status-icon";
+
+  icon.textContent =
+    success ? "✓" : "×";
+
+  const heading =
+    document.createElement("h2");
+
+  heading.textContent = title;
+
+  result.append(icon,heading);
+
+  for(const line of lines){
+
+    const p =
+      document.createElement("p");
+
+    p.textContent = line;
+
+    result.append(p);
+
+  }
+
+}
+
+async function createOrder(){
+
+  const requestId = getRequestId();
+
+  const data = await invokeFunction(
+
+    "razorpay-test-payment",
+
+    {
+
+      requestId,
+
+      items:orderItems
+
+    }
+
+  );
+
+  if(
+
+    !data ||
+
+    data.mode !== "SIMULATION" ||
+
+    data.paymentCreated !== false ||
+
+    data.paymentStatus !== "simulation_only" ||
+
+    data.moneyCharged !== 0 ||
+
+    data.orderSaved !== true ||
+
+    data.requestId !== requestId ||
+
+    typeof data.duplicate !== "boolean" ||
+
+    typeof data.orderId !== "string" ||
+
+    !uuidPattern.test(data.orderId) ||
+
+    !Number.isSafeInteger(data.total) ||
+
+    data.total !== total ||
+
+    data.subtotal !== total ||
+
+    data.delivery !== 0 ||
+
+    data.currency !== "INR" ||
+
+    data.amountInPaise !== total*100 ||
+
+    !Array.isArray(data.items) ||
+
+    cartSignature(data.items) !==
+      cartSignature(orderItems)
+
+  ){
+
+    throw new Error(
+      "Order confirmation could not be verified. Retry using the same request."
+    );
+
+  }
+
+  return data;
+
+}
+
+async function verifyPayment(order,success){
+
+  const data = await invokeFunction(
+
+    "mock-payment-verify",
+
+    {
+
+      orderId:order.orderId,
+
+      success
+
+    }
+
+  );
+
+  if(
+
+    !data ||
+
+    data.mode !== "MOCK" ||
+
+    data.realPayment !== false ||
+
+    data.moneyCharged !== 0 ||
+
+    data.actualStockDeducted !== false ||
+
+    data.orderId !== order.orderId ||
+
+    typeof data.paymentId !== "string" ||
+
+    !uuidPattern.test(data.paymentId) ||
+
+    typeof data.duplicate !== "boolean" ||
+
+    !["verified","failed"].includes(data.status)
+
+  ){
+
+    throw new Error(
+      "Mock payment response could not be verified."
+    );
+
+  }
+
+  if(
+
+    data.duplicate === false &&
+
+    (
+
+      data.amountPaise !== total*100 ||
+
+      data.currency !== "INR"
+
+    )
+
+  ){
+
+    throw new Error(
+      "Mock payment amount mismatch."
+    );
+
+  }
+
+  if(
+
+    data.duplicate === true &&
+
+    data.status !== "verified"
+
+  ){
+
+    throw new Error(
+      "Invalid duplicate payment response."
+    );
+
+  }
+
+  return data;
+
+}
+
+async function initialize(){
+
+  pay.disabled = true;
+
+  if(!validCart){
+    return;
+  }
+
+  try{
+
+    await requireOwner();
+
+    ownerReady = true;
+
+    pay.disabled = false;
+
+  }catch(error){
+
+    showResult(
+
+      false,
+
+      "Owner login required",
+
+      [error.message]
+
+    );
+
+  }
+
+}
 
 document.getElementById("orderForm")
 .addEventListener("submit",async function(e){
 
   e.preventDefault();
 
-  if(!validCart || processing || completed){
+  if(
+
+    !validCart ||
+
+    !ownerReady ||
+
+    processing ||
+
+    completed
+
+  ){
 
     return;
 
@@ -628,153 +954,94 @@ document.getElementById("orderForm")
 
   pay.disabled = true;
 
-  pay.textContent = "Validating your order...";
+  outcome.disabled = true;
 
-  result.style.color = "#151515";
+  const selectedSuccess =
+    outcome.value === "success";
 
-  result.textContent =
-    "Checking products, prices and existing orders.";
+  pay.textContent = "Processing...";
 
   try{
 
     await requireOwner();
 
-    const requestId = getRequestId();
+    if(!savedOrder){
 
-    const data = await invokeFunction(
-
-      "razorpay-test-payment",
-
-      {
-
-        requestId:requestId,
-
-        items:orderItems
-
-      }
-
-    );
-
-    if(
-
-      !data ||
-
-      data.mode !== "SIMULATION" ||
-
-      data.paymentCreated !== false ||
-
-      data.paymentStatus !== "simulation_only" ||
-
-      data.moneyCharged !== 0 ||
-
-      data.orderSaved !== true ||
-
-      data.requestId !== requestId ||
-
-      typeof data.duplicate !== "boolean" ||
-
-      !data.orderId ||
-
-      !Number.isSafeInteger(data.total) ||
-
-      data.total !== total ||
-
-      data.subtotal !== total ||
-
-      data.delivery !== 0 ||
-
-      data.currency !== "INR" ||
-
-      data.amountInPaise !== total*100 ||
-
-      !Array.isArray(data.items) ||
-
-      cartSignature(data.items) !==
-        cartSignature(orderItems)
-
-    ){
-
-      throw new Error(
-        "Order confirmation could not be verified. Retry using the same request."
+      showProcessing(
+        "Validating products, prices and test inventory..."
       );
+
+      savedOrder = await createOrder();
 
     }
 
-    document.getElementById("subtotal").textContent =
-      money(data.subtotal);
+    showProcessing(
+      "Processing your mock payment..."
+    );
 
-    document.getElementById("total").textContent =
-      money(data.total);
+    const payment = await verifyPayment(
+
+      savedOrder,
+
+      selectedSuccess
+
+    );
+
+    if(payment.status === "failed"){
+
+      showResult(
+
+        false,
+
+        "Mock Payment Failed",
+
+        [
+
+          "No money was charged.",
+
+          "Your simulated order has been retained.",
+
+          "Order ID: " + savedOrder.orderId,
+
+          "Select successful payment and retry."
+
+        ]
+
+      );
+
+      return;
+
+    }
 
     completed = true;
 
-    result.style.color = "green";
+    showResult(
 
-    result.replaceChildren();
+      true,
 
-    const heading = document.createElement("strong");
+      "Mock Payment Successful!",
 
-    heading.textContent = data.duplicate
+      [
 
-      ? "✓ Existing order recovered successfully!"
+        "Simulated amount: " + money(total),
 
-      : "✓ Simulated order saved successfully!";
+        "Order ID: " + savedOrder.orderId,
 
-    const details = document.createElement("p");
+        "Payment ID: " + payment.paymentId,
 
-    details.textContent =
-      "Order ID: " + data.orderId;
+        "Delivery: FREE",
 
-    const requestDetails = document.createElement("p");
+        payment.duplicate
 
-    requestDetails.textContent =
-      "Request ID: " + data.requestId;
+          ? "Existing mock payment recovered."
 
-    const amount = document.createElement("p");
+          : "Mock payment verified.",
 
-    amount.textContent =
-      "Verified total: " + money(data.total);
+        "Actual money charged: ₹0",
 
-    const delivery = document.createElement("p");
+        "No real customer order or shipment created."
 
-    delivery.textContent =
-      "Delivery: FREE";
-
-    const protection = document.createElement("p");
-
-    protection.textContent = data.duplicate
-
-      ? "Duplicate request detected. No extra order created."
-
-      : "Order saved with unique request ID.";
-
-    const status = document.createElement("p");
-
-    status.textContent =
-      "Order status: " + data.orderStatus;
-
-    const notice = document.createElement("p");
-
-    notice.textContent =
-      "Simulation only. No real payment created. No money charged.";
-
-    result.append(
-
-      heading,
-
-      details,
-
-      requestDetails,
-
-      amount,
-
-      delivery,
-
-      protection,
-
-      status,
-
-      notice
+      ]
 
     );
 
@@ -782,14 +1049,29 @@ document.getElementById("orderForm")
 
     sessionStorage.removeItem(REQUEST_KEY);
 
-    pay.textContent = "Simulation Successful ✓";
+    pay.textContent =
+      "Mock Payment Successful ✓";
 
   }catch(error){
 
-    result.style.color = "red";
+    showResult(
 
-    result.textContent =
-      error.message || "Unable to validate order.";
+      false,
+
+      "Unable to Complete Simulation",
+
+      [
+
+        error.message ||
+          "Please retry the simulation.",
+
+        "No real money was charged.",
+
+        "Retry using the same checkout."
+
+      ]
+
+    );
 
   }finally{
 
@@ -799,14 +1081,21 @@ document.getElementById("orderForm")
 
       pay.disabled = false;
 
+      outcome.disabled = false;
+
       pay.textContent =
-        "Retry Simulation — " + money(total);
+
+        "Retry Payment (Mock) — " +
+
+        money(total);
 
     }
 
   }
 
 });
+
+initialize();
 
 </script>
 
