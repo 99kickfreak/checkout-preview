@@ -535,6 +535,10 @@ footer a{color:white}
     Manage Orders
   </button>
 
+  <button class="upload" id="trackOrder" type="button" hidden>
+    Track Order (Test)
+  </button>
+
   <form class="admin-form" id="uploadForm"
     style="display:none">
 
@@ -1050,6 +1054,7 @@ function setOwner(session){
 
   $("logout").hidden = !owner;
   $("manageOrders").hidden = !owner;
+  $("trackOrder").hidden = !owner;
 
 }
 
@@ -1088,6 +1093,10 @@ $("loginForm").addEventListener("submit",async e=>{
 
 $("manageOrders").onclick = ()=>{
   if(owner) window.location.href = "/checkout-preview/admin-orders.html";
+};
+
+$("trackOrder").onclick = ()=>{
+  if(owner) window.location.href = "track-order.html";
 };
 
 $("logout").onclick = async ()=>{
