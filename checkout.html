@@ -906,6 +906,25 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     sessionStorage.removeItem(REQUEST_KEY);
     sessionStorage.removeItem(VERIFY_KEY);
     pay.textContent = "Test Payment Verified";
+    const confirmation = document.createElement("section");
+    confirmation.setAttribute("aria-label", "Verified test order confirmation");
+    confirmation.append(result);
+    const summary = document.createElement("h2");
+    summary.textContent = "Your test order";
+    confirmation.append(summary, list);
+    const amount = document.createElement("p");
+    amount.textContent = "Total: " + money(total) + " · Free simulated delivery";
+    confirmation.append(amount);
+    const link = document.createElement("a");
+    link.href = "index.html";
+    link.textContent = "Continue Shopping";
+    link.style.cssText = "display:block;text-align:center;background:#d7ff57;padding:17px;border-radius:7px;font-weight:bold;text-decoration:none";
+    confirmation.append(link);
+    const form = document.getElementById("orderForm");
+    form.after(confirmation);
+    form.hidden = true;
+    document.querySelector("main > h1").textContent = "Order Confirmation (Test)";
+    confirmation.scrollIntoView({block:"start"});
   } catch(error) {
     showResult(false, "Sandbox Checkout Incomplete", [error.message, "Test mode only. If payment was submitted, retry verification or review the existing order before paying again."]);
   } finally {
