@@ -212,6 +212,8 @@ a{color:#151515}
   }
 
 }
+.shipping{display:grid;gap:8px;margin-top:10px;min-width:210px}
+.shipping input,.shipping select{width:100%;min-width:0}
 </style>
 </head>
 
@@ -300,6 +302,7 @@ a{color:#151515}
 <option value="">All order statuses</option>
 <option>Pending</option>
 <option>Confirmed</option>
+<option>Packed</option>
 <option>Shipped</option>
 <option>Delivered</option>
 <option>Cancelled</option>
@@ -339,7 +342,7 @@ a{color:#151515}
   <th>Products</th>
   <th>Total</th>
   <th>Razorpay Test Payment</th>
-  <th>Order Status</th>
+  <th>Order Status / Shipping (Test)</th>
 </tr>
 
 </thead>
@@ -381,6 +384,7 @@ const money = n =>
 const statuses = [
   "Pending",
   "Confirmed",
+  "Packed",
   "Shipped",
   "Delivered",
   "Cancelled"
@@ -481,7 +485,7 @@ async function loadOrders(){
 
         fetchAll(
           "test_orders",
-          "id,created_at,customer_name,items,total,payment_status,order_status"
+          "id,created_at,customer_name,items,total,payment_status,order_status,courier_name,tracking_number,dispatched_at,delivered_at"
         ),
 
         fetchAll(
@@ -914,89 +918,59 @@ function render(){
 
     select.value = order.order_status;
 
-    select.addEventListener("change",async()=>{
-
-      if(updating || loading){
-
-        select.value = order.order_status;
-
-        return;
-
-      }
-
-      updating = true;
-
-      select.disabled = true;
-
-      $("refresh").disabled = true;
-
-      const newStatus = select.value;
-      if(!confirm("Change simulated order status to "+newStatus+"? No real shipment will occur.")){
-        select.value = order.order_status;
-        updating = false;
-        select.disabled = false;
-        $("refresh").disabled = false;
-        return;
-      }
-
-      try{
-
-        if(!await checkOwner()){
-
-          clearDashboard();
-
-          throw new Error("Owner login required");
-
-        }
-
-        const {data,error} = await db
-
-          .from("test_orders")
-
-          .update({
-            order_status:newStatus
-          })
-
-          .eq("id",order.id)
-
-          .select("id,order_status")
-
-          .single();
-
-        if(error) throw error;
-
-        if(!data || data.order_status!==newStatus){
-
-          throw new Error(
-            "Update not confirmed"
-          );
-
-        }
-
-        order.order_status = newStatus;
-
-        await loadOrders();
-
-      }catch(error){
-
-        $("message").textContent =
-          error.message;
-
-        select.value = order.order_status;
-
-      }finally{
-
-        updating = false;
-
-        select.disabled = false;
-
-        $("refresh").disabled = false;
-
-      }
-
-    });
-
     td.appendChild(select);
+    const shipping = document.createElement("div");
+    shipping.className = "shipping";
+    const courier = document.createElement("select");
+    courier.setAttribute("aria-label", "Simulated courier");
+    for (const value of [...new Set(["", "Delhivery", "Blue Dart", "DTDC", "India Post", "Other", order.courier_name || ""])]) {
+      courier.add(new Option(value || "Select test courier", value));
+    }
+    courier.value = order.courier_name || "";
+    const tracking = document.createElement("input");
+    tracking.placeholder = "TEST tracking number";
+    tracking.setAttribute("aria-label", "Test tracking number");
+    tracking.maxLength = 80;
+    tracking.value = order.tracking_number || "";
+    const save = document.createElement("button");
+    save.textContent = "Save test shipping / status";
+    shipping.append(courier, tracking, save);
+    td.appendChild(shipping);
+    if(order.dispatched_at) addDetails(td, "Dispatched (test): " + new Date(order.dispatched_at).toLocaleString("en-IN"));
+    if(order.delivered_at) addDetails(td, "Delivered (test): " + new Date(order.delivered_at).toLocaleString("en-IN"));
+    save.onclick = async () => {
+      if(updating || loading) return;
+      const next = select.value;
+      const track = tracking.value.trim();
+      const dispatched = ["Shipped", "Delivered"].includes(next);
+      if(dispatched && (paymentStatus(order) !== "verified" || !courier.value || !/^TEST-[A-Za-z0-9-]+$/.test(track))) {
+        $("message").textContent = "Shipping requires a verified test payment, courier and TEST- tracking number.";
+        return;
+      }
+      if(track && !/^TEST-[A-Za-z0-9-]+$/.test(track)) {
+        $("message").textContent = "Use a fictional tracking number beginning TEST-.";
+        return;
+      }
+      if(!confirm("Save simulated shipping details? No real shipment will occur.")) return;
+      updating = true;
+      save.disabled = true;
+      $("refresh").disabled = true;
+      try {
+        if(!await checkOwner()) { clearDashboard(); throw new Error("Owner login required"); }
+        const now = new Date().toISOString();
+        const patch = {order_status: next, courier_name: courier.value || null,
+          tracking_number: track || null,
+          dispatched_at: dispatched ? (order.dispatched_at || now) : null,
+          delivered_at: next === "Delivered" ? (order.delivered_at || now) : null};
+        const {data,error} = await db.from("test_orders").update(patch).eq("id",order.id)
+          .eq("order_status",order.order_status).select("id,order_status").single();
+        if(error) throw error;
+        if(!data || data.order_status !== next) throw new Error("Update not confirmed");
+        await loadOrders();
+      } catch(error) { $("message").textContent = error.message; }
+      finally { updating = false; save.disabled = false; $("refresh").disabled = false; }
+    };
+
 
     $("orders").appendChild(tr);
 
