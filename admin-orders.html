@@ -939,21 +939,22 @@ function render(){
     if(order.dispatched_at) addDetails(td, "Dispatched (test): " + new Date(order.dispatched_at).toLocaleString("en-IN"));
     if(order.delivered_at) addDetails(td, "Delivered (test): " + new Date(order.delivered_at).toLocaleString("en-IN"));
     save.onclick = async () => {
-      if(updating || loading) return;
+      if(updating || loading) { alert("Please wait for the current operation to finish."); return; }
       const next = select.value;
       const track = tracking.value.trim();
       const dispatched = ["Shipped", "Delivered"].includes(next);
       if(dispatched && (paymentStatus(order) !== "verified" || !courier.value || !/^TEST-[A-Za-z0-9-]+$/.test(track))) {
-        $("message").textContent = "Shipping requires a verified test payment, courier and TEST- tracking number.";
+        alert("Shipping requires a verified test payment, courier and TEST- tracking number.");
         return;
       }
       if(track && !/^TEST-[A-Za-z0-9-]+$/.test(track)) {
-        $("message").textContent = "Use a fictional tracking number beginning TEST-.";
+        alert("Use a fictional tracking number beginning TEST-.");
         return;
       }
-      if(!confirm("Save simulated shipping details? No real shipment will occur.")) return;
+
       updating = true;
       save.disabled = true;
+      save.textContent = "Saving test shipment...";
       $("refresh").disabled = true;
       try {
         if(!await checkOwner()) { clearDashboard(); throw new Error("Owner login required"); }
@@ -963,12 +964,14 @@ function render(){
           dispatched_at: dispatched ? (order.dispatched_at || now) : null,
           delivered_at: next === "Delivered" ? (order.delivered_at || now) : null};
         const {data,error} = await db.from("test_orders").update(patch).eq("id",order.id)
-          .eq("order_status",order.order_status).select("id,order_status").single();
+          .eq("order_status",order.order_status).select("id,order_status,courier_name,tracking_number,dispatched_at,delivered_at").single();
         if(error) throw error;
-        if(!data || data.order_status !== next) throw new Error("Update not confirmed");
+        if(!data || data.order_status !== next || data.courier_name !== patch.courier_name || data.tracking_number !== patch.tracking_number) throw new Error("Update not confirmed");
+        Object.assign(order, data);
         await loadOrders();
-      } catch(error) {   console.error("Shipping save failed:", error);   alert("Shipping save failed: " + error.message); }
-      finally { updating = false; save.disabled = false; $("refresh").disabled = false; }
+        alert("Test shipping details saved to database.");
+      } catch(error) {   console.error("Shipping save failed:", error);   alert("Shipping save failed: " + (error.message || String(error)) + (error.code ? " [" + error.code + "]" : "")); }
+      finally { updating = false; save.disabled = false; save.textContent = "Save test shipping / status"; $("refresh").disabled = false; }
     };
 
 
