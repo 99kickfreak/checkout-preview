@@ -230,7 +230,8 @@ h2{
   font-size:11px;
   font-weight:bold;
 }
-.add:hover{
+.add:disabled{opacity:.55;cursor:not-allowed}
+.add:hover:not(:disabled){
   background:var(--ink);
   color:white;
 }
@@ -670,6 +671,28 @@ function escapeHtml(value){
 
 }
 
+const sizes = ["6","7","8","9","10"];
+let inventoryReady = false;
+function available(p, colour, size){
+  const n = p?.stock?.[colour]?.[size];
+  return inventoryReady && Number.isSafeInteger(n) && n > 0 ? Math.min(n,20) : 0;
+}
+function syncAvailability(p){
+  const select = $("size-"+p.id);
+  if(!select) return;
+  const colour = p.colours.length ? p.colours[Number($("colour-"+p.id).value)].name : "Standard";
+  const button = select.closest("article").querySelector("[data-add]");
+  for(const option of select.options){
+    if(!option.value) continue;
+    option.disabled = !available(p,colour,option.value);
+    option.textContent = "UK "+option.value+(option.disabled ? " — unavailable" : "");
+  }
+  if(select.selectedOptions[0]?.disabled) select.value = "";
+  const any = sizes.some(size=>available(p,colour,size));
+  select.disabled = !any;
+  button.disabled = !any;
+  button.textContent = !owner ? "Owner login for test shopping" : !inventoryReady ? "Test inventory unavailable" : any ? "ADD TO BAG +" : "Currently unavailable";
+}
 function render(){
 
   const q = $("search").value.toLowerCase();
@@ -738,6 +761,7 @@ function render(){
 
     `).join("")
     : '<div class="empty">No shoes found.</div>';
+  list.forEach(syncAvailability);
 
 }
 
@@ -876,9 +900,9 @@ $("grid").addEventListener("click",e=>{
 
   const key = JSON.stringify([p.id,size,colour]);
 
-  if((cart[key]||0)>=20){
+  if((cart[key]||0)>=available(p,colour,size)){
 
-    toast("Maximum quantity is 20");
+    toast("Maximum available quantity reached");
     return;
 
   }
@@ -902,6 +926,7 @@ $("grid").addEventListener("change",e=>{
   if(img && p){
 
     img.src = p.colours[Number(e.target.value)].image;
+    syncAvailability(p);
 
   }
 
@@ -917,9 +942,10 @@ $("cartLines").addEventListener("click",e=>{
 
   const quantity = (cart[key]||0)+Number(b.dataset.d);
 
-  if(quantity>20){
+  const [id,size,colour] = JSON.parse(key);
+  if(Number(b.dataset.d)>0 && quantity>available(products.find(p=>p.id===id),colour,size)){
 
-    toast("Maximum quantity is 20");
+    toast("Maximum available quantity reached");
     return;
 
   }
@@ -975,7 +1001,7 @@ $("checkout").addEventListener("click",()=>{
 
   });
 
-  if(!items.length || items.length>20){
+  if(!items.length || items.length>20 || items.some(i=>i.qty>available(products.find(p=>p.id===i.id),i.colour,i.size))){
 
     toast("Invalid cart");
     return;
@@ -999,13 +1025,18 @@ $("checkout").addEventListener("click",()=>{
 
 });
 
+let loadVersion = 0;
 async function loadProducts(){
+  const version = ++loadVersion;
+  inventoryReady = false;
+  render();
 
   const {data,error} = await db
     .from("products")
     .select("*")
     .order("created_at",{ascending:false});
 
+  if(version !== loadVersion) return false;
   if(error){
 
     $("grid").textContent =
@@ -1015,8 +1046,12 @@ async function loadProducts(){
 
   }
 
+  const test = owner ? await db.from("test_inventory").select("product_id,stock") : null;
+  if(version !== loadVersion) return false;
+  const stocks = new Map((test?.data || []).map(row=>[String(row.product_id),row.stock]));
+  inventoryReady = owner && !!test && !test.error;
   products = data
-    .filter(p=>["Simple","Premium"].includes(p.category))
+    .filter(p=>p.is_active === true && ["Simple","Premium"].includes(p.category))
     .map(p=>({
 
       id:String(p.id),
@@ -1024,6 +1059,7 @@ async function loadProducts(){
       type:p.category,
       price:Number(p.price),
       image:p.image_url,
+      stock:stocks.has(String(p.id)) ? stocks.get(String(p.id)) : p.stock,
 
       colours:Array.isArray(p.colours)
         ? p.colours.filter(v=>
@@ -1035,6 +1071,7 @@ async function loadProducts(){
 
     }));
 
+  if(owner && !inventoryReady) toast("Test inventory unavailable. Refresh or sign in again.");
   render();
   updateCart();
 
@@ -1044,7 +1081,10 @@ async function loadProducts(){
 
 function setOwner(session){
 
-  owner = session?.user?.id===OWNER;
+  const nextOwner = session?.user?.id===OWNER;
+  const changed = owner !== nextOwner;
+  owner = nextOwner;
+  if(changed){ inventoryReady = false; cart = {}; render(); updateCart(); setTimeout(loadProducts,0); }
 
   $("loginForm").style.display =
     owner ? "none" : "grid";
