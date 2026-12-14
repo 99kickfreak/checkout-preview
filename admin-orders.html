@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>  
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin | 99KICKFREAK</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f5f4f0;
+  font-family:Arial,sans-serif;
+  color:#151515;
+}
+
+header{
+  background:#151515;
+  color:white;
+  padding:22px;
+  font-size:24px;
+  font-weight:900;
+}
+
+header span{color:#d7ff57}
+
+main{
+  max-width:1450px;
+  margin:auto;
+  padding:24px;
+}
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px;
+  margin:24px 0;
+}
+
+.card{
+  background:white;
+  padding:24px;
+  border-radius:12px;
+}
+
+.card strong{
+  display:block;
+  font-size:28px;
+  margin-top:12px;
+}
+
+.card small{
+  display:block;
+  color:#777;
+  margin-top:8px;
+}
+
+input,select,button{
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:7px;
+  font-size:14px;
+}
+
+button{
+  background:#d7ff57;
+  color:#151515;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover:not(:disabled){
+  background:#c6ef40;
+}
+
+button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+
+.toolbar{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+
+.toolbar input{
+  flex:1;
+  min-width:200px;
+}
+
+.tablebox{
+  overflow:auto;
+  background:white;
+  border-radius:12px;
+}
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  min-width:1100px;
+}
+
+th,td{
+  text-align:left;
+  padding:16px;
+  border-bottom:1px solid #eee;
+  vertical-align:top;
+}
+
+th{
+  background:#151515;
+  color:white;
+}
+
+td{
+  font-size:14px;
+  line-height:1.6;
+}
+
+.notice{
+  background:#fff3cd;
+  padding:15px;
+  border-radius:8px;
+  line-height:1.6;
+}
+
+#message{
+  padding:15px 0;
+}
+
+.payment-status{
+  display:inline-block;
+  padding:6px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+.verified{
+  background:#e4f5e8;
+  color:#17652b;
+}
+
+.failed{
+  background:#ffe5e5;
+  color:#a51d1d;
+}
+
+.pending{
+  background:#fff3cd;
+  color:#806000;
+}
+
+.details{
+  color:#777;
+  font-size:12px;
+  margin-top:8px;
+  overflow-wrap:anywhere;
+}
+
+.order-id{
+  max-width:200px;
+  overflow-wrap:anywhere;
+}
+
+.copy-btn{
+  font-size:11px;
+  padding:5px 10px;
+  margin-top:8px;
+  background:#f4f4f4;
+}
+
+.product{
+  padding:8px 0;
+  border-bottom:1px solid #eee;
+}
+
+.product:last-child{
+  border-bottom:0;
+}
+
+.empty{
+  padding:35px;
+  text-align:center;
+  color:#777;
+}
+
+a{color:#151515}
+
+[hidden]{display:none!important}
+
+@media(max-width:600px){
+
+  main{padding:15px}
+
+  .cards{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+
+  .card{padding:16px}
+
+  .card strong{font-size:22px}
+
+  .toolbar input,
+  .toolbar select{
+    width:100%;
+  }
+
+}
+</style>
+</head>
+
+<body>
+
+<header>
+99KICKFREAK<span>.</span> ADMIN
+</header>
+
+<main>
+
+<h1>Order Dashboard</h1>
+
+<p class="notice">
+  SANDBOX MODE — Owner only.<br>
+  All orders and payments are test records.
+  No real money or customer orders.
+</p>
+
+<div id="message" role="status">
+  Checking owner access...
+</div>
+
+<div id="dashboard" hidden>
+
+<div class="cards">
+
+<div class="card">
+  Total Orders
+  <strong id="count">0</strong>
+</div>
+
+<div class="card">
+  Simulated Order Value
+  <strong id="orderValue">₹0</strong>
+</div>
+
+<div class="card">
+  Verified Razorpay Test Value
+  <strong id="mockValue">₹0</strong>
+</div>
+
+<div class="card">
+  Actual Revenue
+  <strong>₹0</strong>
+  <small>Sandbox only</small>
+</div>
+
+<div class="card">
+  Verified Payments
+  <strong id="verifiedCount">0</strong>
+</div>
+
+<div class="card">
+  Failed Payments
+  <strong id="failedCount">0</strong>
+</div>
+
+<div class="card">
+  Pending Payments
+  <strong id="pendingPayments">0</strong>
+</div>
+
+<div class="card">
+  Pending Orders
+  <strong id="pending">0</strong>
+</div>
+
+<div class="card">
+  Delivered Orders
+  <strong id="delivered">0</strong>
+</div>
+
+</div>
+
+<div class="toolbar">
+
+<input
+  id="search"
+  placeholder="Search shoes, orders or payment IDs"
+  aria-label="Search orders"
+>
+
+<select id="filter" aria-label="Order status">
+
+<option value="">All order statuses</option>
+<option>Pending</option>
+<option>Confirmed</option>
+<option>Shipped</option>
+<option>Delivered</option>
+<option>Cancelled</option>
+
+</select>
+
+<select id="paymentFilter" aria-label="Payment status">
+
+<option value="">All payment statuses</option>
+<option value="verified">Verified</option>
+<option value="failed">Failed</option>
+<option value="pending">Pending</option>
+
+</select>
+
+<button id="refresh">
+  Refresh Orders
+</button>
+
+<button id="logout">
+  Logout
+</button>
+
+</div>
+
+<p id="showing"></p>
+
+<div class="tablebox">
+
+<table>
+
+<thead>
+
+<tr>
+  <th>Order ID / Date</th>
+  <th>Customer</th>
+  <th>Products</th>
+  <th>Total</th>
+  <th>Razorpay Test Payment</th>
+  <th>Order Status</th>
+</tr>
+
+</thead>
+
+<tbody id="orders"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<p>
+  <a href="https://99kickfreak.github.io/">
+    Return to shop
+  </a>
+</p>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+
+const db = supabase.createClient(
+  "https://bdnzyeuurlsmtvguauhx.supabase.co",
+  "sb_publishable__bviNFXnruGKSCOy7fJaDQ_YqDoTtha"
+);
+
+const OWNER =
+  "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
+
+const $ = id =>
+  document.getElementById(id);
+
+const money = n =>
+  "₹" + Number(n || 0).toLocaleString("en-IN");
+
+const statuses = [
+  "Pending",
+  "Confirmed",
+  "Shipped",
+  "Delivered",
+  "Cancelled"
+];
+
+let orders = [];
+
+let loading = false;
+
+let updating = false;
+
+async function checkOwner(){
+
+  const {
+    data:{user},
+    error
+  } = await db.auth.getUser();
+
+  return !error && user && user.id === OWNER;
+
+}
+
+function clearDashboard(){
+
+  orders = [];
+
+  $("orders").replaceChildren();
+
+  $("dashboard").hidden = true;
+
+}
+
+async function fetchAll(table,columns){
+
+  const rows = [];
+
+  const pageSize = 500;
+
+  let offset = 0;
+
+  while(true){
+
+    const {data,error} = await db
+
+      .from(table)
+
+      .select(columns)
+
+      .order("created_at",{ascending:false})
+
+      .order(table === "razorpay_test_orders" ? "local_order_id" : "id",{ascending:false})
+
+      .range(offset,offset+pageSize-1);
+
+    if(error) throw error;
+
+    const page = data || [];
+
+    rows.push(...page);
+
+    if(page.length < pageSize){
+      break;
+    }
+
+    offset += page.length;
+
+  }
+
+  return rows;
+
+}
+
+async function loadOrders(){
+
+  if(loading) return;
+
+  loading = true;
+
+  $("refresh").disabled = true;
+
+  $("message").textContent =
+    "Loading orders and Razorpay test payments...";
+
+  try{
+
+    if(!await checkOwner()){
+
+      clearDashboard();
+
+      throw new Error(
+        "Owner login required. Return to the shop and log in."
+      );
+
+    }
+
+    const [orderData,paymentData] =
+      await Promise.all([
+
+        fetchAll(
+          "test_orders",
+          "id,created_at,customer_name,items,total,payment_status,order_status"
+        ),
+
+        fetchAll(
+          "razorpay_test_orders",
+          "local_order_id,razorpay_order_id,razorpay_payment_id,amount_paise,currency,status,created_at,verified_at"
+        )
+
+      ]);
+
+    const paymentMap = new Map(
+
+      paymentData.map(p=>[
+        p.local_order_id,p
+      ])
+
+    );
+
+    orders = orderData.map(order=>({
+
+      ...order,
+
+      payment:
+        paymentMap.get(order.id) || null
+
+    }));
+
+    if(!await checkOwner()){
+
+      clearDashboard();
+
+      throw new Error("Owner session expired.");
+
+    }
+
+    $("dashboard").hidden = false;
+
+    $("message").textContent =
+      "Owner access verified. Sandbox records loaded.";
+
+    render();
+
+  }catch(error){
+
+    clearDashboard();
+
+    $("message").textContent =
+      error.message || "Unable to load dashboard.";
+
+  }finally{
+
+    loading = false;
+
+    $("refresh").disabled = false;
+
+  }
+
+}
+
+function paymentStatus(order){
+
+  const status = order.payment?.status;
+  return !status || status === "created" ? "pending" : status;
+
+}
+
+function addCopyButton(parent,value){
+
+  const button =
+    document.createElement("button");
+
+  button.className = "copy-btn";
+
+  button.textContent = "Copy ID";
+
+  button.addEventListener("click",async()=>{
+
+    try{
+
+      await navigator.clipboard.writeText(value);
+
+      button.textContent = "Copied ✓";
+
+      setTimeout(()=>{
+
+        button.textContent = "Copy ID";
+
+      },1500);
+
+    }catch(error){
+
+      $("message").textContent =
+        "Unable to copy automatically.";
+
+    }
+
+  });
+
+  parent.appendChild(button);
+
+}
+
+function addDetails(parent,value){
+
+  const div =
+    document.createElement("div");
+
+  div.className = "details";
+
+  div.textContent = value;
+
+  parent.appendChild(div);
+
+  return div;
+
+}
+
+function render(){
+
+  $("count").textContent =
+    orders.length;
+
+  $("orderValue").textContent = money(
+
+    orders.reduce(
+      (n,o)=>n+Number(o.total||0),0
+    )
+
+  );
+
+  const verified = orders.filter(
+    o=>paymentStatus(o)==="verified"
+  );
+
+  $("mockValue").textContent = money(
+
+    verified.reduce(
+
+      (n,o)=>
+        n+Number(o.payment.amount_paise||0)/100,
+
+      0
+
+    )
+
+  );
+
+  $("verifiedCount").textContent =
+    verified.length;
+
+  $("failedCount").textContent =
+
+    orders.filter(
+      o=>paymentStatus(o)==="failed"
+    ).length;
+
+  $("pendingPayments").textContent =
+
+    orders.filter(
+      o=>paymentStatus(o)==="pending"
+    ).length;
+
+  $("pending").textContent =
+
+    orders.filter(
+      o=>o.order_status==="Pending"
+    ).length;
+
+  $("delivered").textContent =
+
+    orders.filter(
+      o=>o.order_status==="Delivered"
+    ).length;
+
+  const query =
+    $("search").value.trim().toLowerCase();
+
+  const filter =
+    $("filter").value;
+
+  const payFilter =
+    $("paymentFilter").value;
+
+  const visible = orders.filter(order=>{
+
+    if(
+      filter &&
+      order.order_status!==filter
+    ){
+      return false;
+    }
+
+    if(
+      payFilter &&
+      paymentStatus(order)!==payFilter
+    ){
+      return false;
+    }
+
+    return JSON.stringify(order)
+      .toLowerCase()
+      .includes(query);
+
+  });
+
+  $("showing").textContent =
+
+    "Showing "+visible.length+
+    " of "+orders.length+" orders";
+
+  $("orders").replaceChildren();
+
+  if(!visible.length){
+
+    const tr =
+      document.createElement("tr");
+
+    const td =
+      document.createElement("td");
+
+    td.colSpan = 6;
+
+    td.className = "empty";
+
+    td.textContent = "No matching orders.";
+
+    tr.appendChild(td);
+
+    $("orders").appendChild(tr);
+
+    return;
+
+  }
+
+  for(const order of visible){
+
+    const tr =
+      document.createElement("tr");
+
+    function cell(value){
+
+      const td =
+        document.createElement("td");
+
+      td.textContent = value;
+
+      tr.appendChild(td);
+
+      return td;
+
+    }
+
+    const idCell = cell(order.id);
+
+    idCell.className = "order-id";
+
+    addDetails(
+
+      idCell,
+
+      new Date(order.created_at)
+        .toLocaleString("en-IN")
+
+    );
+
+    addCopyButton(idCell,order.id);
+
+    cell(
+      order.customer_name || "Test Customer"
+    );
+
+    const productCell = cell("");
+
+    const products = Array.isArray(order.items)
+
+      ? order.items
+
+      : [];
+
+    for(const p of products){
+
+      const div =
+        document.createElement("div");
+
+      div.className = "product";
+
+      const name =
+        document.createElement("strong");
+
+      name.textContent =
+        p.name || "Test Shoe";
+
+      div.appendChild(name);
+
+      addDetails(
+
+        div,
+
+        (p.category || "")+
+
+        " | "+(p.colour || "Standard")+
+
+        " | UK "+(p.size || "-")+
+
+        " | Qty "+p.quantity
+
+      );
+
+      if(Number.isFinite(Number(p.price))){
+
+        addDetails(
+          div,
+          money(p.price)+" per pair"
+        );
+
+      }
+
+      productCell.appendChild(div);
+
+    }
+
+    const totalCell =
+      cell(money(order.total));
+
+    addDetails(totalCell,"Free delivery");
+
+    const paymentCell = cell("");
+
+    const status = paymentStatus(order);
+
+    const badge =
+      document.createElement("span");
+
+    badge.className =
+      "payment-status "+status;
+
+    badge.textContent =
+
+      status === "verified"
+
+        ? "Sandbox Verified"
+
+        : status === "failed"
+
+          ? "Sandbox Failed"
+
+          : "Sandbox Pending";
+
+    paymentCell.appendChild(badge);
+
+    if(order.payment){
+
+      addDetails(
+
+        paymentCell,
+
+        "Razorpay order: "+(order.payment.razorpay_order_id || "Not created")
+
+      );
+
+      if(order.payment.razorpay_order_id) addCopyButton(paymentCell,order.payment.razorpay_order_id);
+      if(order.payment.razorpay_payment_id){
+        addDetails(paymentCell,"Payment ID: "+order.payment.razorpay_payment_id);
+        addCopyButton(paymentCell,order.payment.razorpay_payment_id);
+      }
+
+      addDetails(
+
+        paymentCell,
+
+        "Test amount: "+money(
+          order.payment.amount_paise/100
+        )
+
+      );
+
+      if(order.payment.verified_at){
+
+        addDetails(
+
+          paymentCell,
+
+          "Verified: "+
+
+          new Date(order.payment.verified_at)
+            .toLocaleString("en-IN")
+
+        );
+
+      }
+
+    }else{
+
+      addDetails(
+
+        paymentCell,
+
+        "Simulation only — no Razorpay order"
+
+      );
+
+    }
+
+    addDetails(
+      paymentCell,
+      "Real money charged: ₹0"
+    );
+
+    const td = cell("");
+
+    const select =
+      document.createElement("select");
+
+    select.setAttribute(
+      "aria-label",
+      "Order status for "+order.id
+    );
+
+    for(const status of statuses){
+
+      const option =
+        document.createElement("option");
+
+      option.value = status;
+
+      option.textContent = status;
+
+      select.appendChild(option);
+
+    }
+
+    select.value = order.order_status;
+
+    select.addEventListener("change",async()=>{
+
+      if(updating || loading){
+
+        select.value = order.order_status;
+
+        return;
+
+      }
+
+      updating = true;
+
+      select.disabled = true;
+
+      $("refresh").disabled = true;
+
+      const newStatus = select.value;
+      if(!confirm("Change simulated order status to "+newStatus+"? No real shipment will occur.")){
+        select.value = order.order_status;
+        updating = false;
+        select.disabled = false;
+        $("refresh").disabled = false;
+        return;
+      }
+
+      try{
+
+        if(!await checkOwner()){
+
+          clearDashboard();
+
+          throw new Error("Owner login required");
+
+        }
+
+        const {data,error} = await db
+
+          .from("test_orders")
+
+          .update({
+            order_status:newStatus
+          })
+
+          .eq("id",order.id)
+
+          .select("id,order_status")
+
+          .single();
+
+        if(error) throw error;
+
+        if(!data || data.order_status!==newStatus){
+
+          throw new Error(
+            "Update not confirmed"
+          );
+
+        }
+
+        order.order_status = newStatus;
+
+        await loadOrders();
+
+      }catch(error){
+
+        $("message").textContent =
+          error.message;
+
+        select.value = order.order_status;
+
+      }finally{
+
+        updating = false;
+
+        select.disabled = false;
+
+        $("refresh").disabled = false;
+
+      }
+
+    });
+
+    td.appendChild(select);
+
+    $("orders").appendChild(tr);
+
+  }
+
+}
+
+$("search").addEventListener(
+  "input",render
+);
+
+$("filter").addEventListener(
+  "change",render
+);
+
+$("paymentFilter").addEventListener(
+  "change",render
+);
+
+$("refresh").addEventListener(
+  "click",loadOrders
+);
+
+$("logout").addEventListener("click",async()=>{
+
+  clearDashboard();
+
+  const {error} = await db.auth.signOut();
+
+  if(error){
+
+    $("message").textContent = error.message;
+
+    return;
+
+  }
+
+  location.href =
+    "https://99kickfreak.github.io/";
+
+});
+
+db.auth.onAuthStateChange((event)=>{
+  if(event === "SIGNED_OUT") clearDashboard();
+});
+loadOrders();
+
+</script>
+
+</body>
+</html>
