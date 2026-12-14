@@ -224,7 +224,7 @@ a{color:#151515}
 <h1>Checkout</h1>
 
 <p class="notice">
-  MOCK MODE — Owner only.<br>
+  RAZORPAY TEST MODE — Owner only.<br>
   Sample delivery details only.<br>
   No real payments or customer orders.
 </p>
@@ -316,29 +316,8 @@ a{color:#151515}
 
 <h2>3. Payment</h2>
 
-<p class="notice">
-  This is a mock payment demonstration.
-  No bank, card, UPI or real payment
-  provider will be contacted.
-</p>
-
-<label for="outcome">
-  Select simulated payment outcome
-</label>
-
-<select id="outcome">
-  <option value="success">
-    Successful payment
-  </option>
-
-  <option value="failure">
-    Failed payment
-  </option>
-</select>
-
-<button id="pay" type="submit" disabled>
-  Pay Now (Mock)
-</button>
+<p class="notice">Razorpay sandbox only. Use test payment details only. No real money or shipments.</p>
+<button id="pay" type="submit" disabled>Pay Now (Test)</button>
 
 <div id="result" role="status" aria-live="polite"></div>
 
@@ -375,6 +354,7 @@ Contact
 </footer>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
 <script>
 
@@ -390,7 +370,7 @@ const CART_KEY =
   "99kickfreak-test-cart";
 
 const REQUEST_KEY =
-  "99kickfreak-checkout-request";
+  "99kickfreak-sandbox-checkout-request";
 
 const uuidPattern =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -407,8 +387,7 @@ const result =
 const list =
   document.getElementById("items");
 
-const outcome =
-  document.getElementById("outcome");
+
 
 async function requireOwner(){
 
@@ -680,7 +659,7 @@ document.getElementById("total")
   .textContent = money(total);
 
 pay.textContent =
-  "Pay Now (Mock) — " + money(total);
+  "Pay Now (Test) — " + money(total);
 
 let processing = false;
 
@@ -814,88 +793,50 @@ async function createOrder(){
 
 }
 
-async function verifyPayment(order,success){
+const VERIFY_KEY = "99kickfreak-sandbox-verification";
 
-  const data = await invokeFunction(
-
-    "mock-payment-verify",
-
-    {
-
-      orderId:order.orderId,
-
-      success
-
-    }
-
-  );
-
-  if(
-
-    !data ||
-
-    data.mode !== "MOCK" ||
-
-    data.realPayment !== false ||
-
-    data.moneyCharged !== 0 ||
-
-    data.actualStockDeducted !== false ||
-
-    data.orderId !== order.orderId ||
-
-    typeof data.paymentId !== "string" ||
-
-    !uuidPattern.test(data.paymentId) ||
-
-    typeof data.duplicate !== "boolean" ||
-
-    !["verified","failed"].includes(data.status)
-
-  ){
-
-    throw new Error(
-      "Mock payment response could not be verified."
-    );
-
+async function createSandboxOrder(order){
+  const data = await invokeFunction("razorpay-order-test", {orderId: order.orderId});
+  if (!data || data.mode !== "TEST" || data.localOrderId !== order.orderId ||
+      !/^rzp_test_[a-zA-Z0-9]+$/.test(data.keyId) ||
+      !/^order_[a-zA-Z0-9]+$/.test(data.razorpayOrderId) ||
+      data.amount !== total*100 || data.currency !== "INR" || data.moneyCharged !== 0) {
+    throw new Error("Sandbox order response mismatch.");
   }
-
-  if(
-
-    data.duplicate === false &&
-
-    (
-
-      data.amountPaise !== total*100 ||
-
-      data.currency !== "INR"
-
-    )
-
-  ){
-
-    throw new Error(
-      "Mock payment amount mismatch."
-    );
-
-  }
-
-  if(
-
-    data.duplicate === true &&
-
-    data.status !== "verified"
-
-  ){
-
-    throw new Error(
-      "Invalid duplicate payment response."
-    );
-
-  }
-
   return data;
+}
 
+function openSandbox(order){
+  return new Promise((resolve,reject)=>{
+    if(typeof Razorpay !== "function") return reject(new Error("Razorpay could not load."));
+    const checkout = new Razorpay({
+      key: order.keyId, amount: order.amount, currency: "INR",
+      name: "99KICKFREAK", description: "Sandbox test only",
+      order_id: order.razorpayOrderId,
+      handler: resolve,
+      modal: {ondismiss: ()=>reject(new Error("Test checkout closed."))},
+      retry: {enabled: false},
+      theme: {color: "#151515"}
+    });
+    checkout.on("payment.failed", ()=>reject(new Error("Test payment failed. Close checkout before retrying.")));
+    checkout.open();
+  });
+}
+
+async function verifyPayment(orderId, details){
+  const data = await invokeFunction("razorpay-verify-test", {
+    orderId,
+    razorpay_payment_id: details.razorpay_payment_id,
+    razorpay_order_id: details.razorpay_order_id,
+    razorpay_signature: details.razorpay_signature
+  });
+  if (!data || data.mode !== "TEST" || data.paymentVerified !== true ||
+      data.orderId !== orderId || data.paymentId !== details.razorpay_payment_id ||
+      data.amountPaise !== total*100 || data.currency !== "INR" ||
+      data.moneyCharged !== 0 || data.actualStockDeducted !== false) {
+    throw new Error("Sandbox verification response mismatch.");
+  }
+  return data;
 }
 
 async function initialize(){
@@ -930,175 +871,52 @@ async function initialize(){
 
 }
 
-document.getElementById("orderForm")
-.addEventListener("submit",async function(e){
-
+document.getElementById("orderForm").addEventListener("submit", async e => {
   e.preventDefault();
-
-  if(
-
-    !validCart ||
-
-    !ownerReady ||
-
-    processing ||
-
-    completed
-
-  ){
-
-    return;
-
-  }
-
+  if(!validCart || !ownerReady || processing || completed) return;
   processing = true;
-
   pay.disabled = true;
-
-  outcome.disabled = true;
-
-  const selectedSuccess =
-    outcome.value === "success";
-
   pay.textContent = "Processing...";
-
-  try{
-
+  try {
     await requireOwner();
-
-    if(!savedOrder){
-
-      showProcessing(
-        "Validating products, prices and test inventory..."
-      );
-
+    const requestId = getRequestId();
+    let pending = JSON.parse(sessionStorage.getItem(VERIFY_KEY) || "null");
+    if(pending && pending.requestId !== requestId) throw new Error("An earlier sandbox payment requires review before starting another.");
+    if(!savedOrder) {
+      showProcessing("Validating test order...");
       savedOrder = await createOrder();
-
     }
-
-    showProcessing(
-      "Processing your mock payment..."
-    );
-
-    const payment = await verifyPayment(
-
-      savedOrder,
-
-      selectedSuccess
-
-    );
-
-    if(payment.status === "failed"){
-
-      showResult(
-
-        false,
-
-        "Mock Payment Failed",
-
-        [
-
-          "No money was charged.",
-
-          "Your simulated order has been retained.",
-
-          "Order ID: " + savedOrder.orderId,
-
-          "Select successful payment and retry."
-
-        ]
-
-      );
-
-      return;
-
+    if(pending && pending.orderId !== savedOrder.orderId) throw new Error("Pending verification order mismatch.");
+    if(!pending) {
+      showProcessing("Creating Razorpay test order...");
+      const sandbox = await createSandboxOrder(savedOrder);
+      const details = await openSandbox(sandbox);
+      pending = {requestId, orderId: savedOrder.orderId, details};
+      sessionStorage.setItem(VERIFY_KEY, JSON.stringify(pending));
     }
-
+    showProcessing("Verifying sandbox payment...");
+    const payment = await verifyPayment(savedOrder.orderId, pending.details);
     completed = true;
-
-    showResult(
-
-      true,
-
-      "Mock Payment Successful!",
-
-      [
-
-        "Simulated amount: " + money(total),
-
-        "Order ID: " + savedOrder.orderId,
-
-        "Payment ID: " + payment.paymentId,
-
-        "Delivery: FREE",
-
-        payment.duplicate
-
-          ? "Existing mock payment recovered."
-
-          : "Mock payment verified.",
-
-        "Actual money charged: ₹0",
-
-        "No real customer order or shipment created."
-
-      ]
-
-    );
-
+    showResult(true, "Sandbox Payment Verified!", [
+      "Test amount: " + money(total), "Order ID: " + savedOrder.orderId,
+      "Payment ID: " + payment.paymentId, "Actual money charged: ₹0",
+      "No real shipment created."
+    ]);
     sessionStorage.removeItem(CART_KEY);
-
     sessionStorage.removeItem(REQUEST_KEY);
-
-    pay.textContent =
-      "Mock Payment Successful ✓";
-
-  }catch(error){
-
-    showResult(
-
-      false,
-
-      "Unable to Complete Simulation",
-
-      [
-
-        error.message ||
-          "Please retry the simulation.",
-
-        "No real money was charged.",
-
-        "Retry using the same checkout."
-
-      ]
-
-    );
-
-  }finally{
-
+    sessionStorage.removeItem(VERIFY_KEY);
+    pay.textContent = "Test Payment Verified";
+  } catch(error) {
+    showResult(false, "Sandbox Checkout Incomplete", [error.message, "Test mode only. If payment was submitted, retry verification or review the existing order before paying again."]);
+  } finally {
     processing = false;
-
-    if(!completed){
-
+    if(!completed) {
       pay.disabled = false;
-
-      outcome.disabled = false;
-
-      pay.textContent =
-
-        "Retry Payment (Mock) — " +
-
-        money(total);
-
+      pay.textContent = sessionStorage.getItem(VERIFY_KEY) ? "Retry Verification" : "Retry Test Checkout";
     }
-
   }
-
 });
-
 initialize();
-
 </script>
-
 </body>
 </html>
