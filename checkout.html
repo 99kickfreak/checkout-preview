@@ -118,6 +118,7 @@ a{color:#151515}
 <p class="notice">
 TEST MODE — Owner only.<br>
 Sample delivery details only.<br>
+Duplicate-order protection enabled.<br>
 No real payments or customer orders.
 </p>
 
@@ -201,6 +202,13 @@ const db = supabase.createClient(
 
 const OWNER = "da7ec534-cba5-4714-b0e1-0d48ddb38f72";
 
+const CART_KEY = "99kickfreak-test-cart";
+
+const REQUEST_KEY = "99kickfreak-checkout-request";
+
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const money = n =>
   "₹" + Number(n).toLocaleString("en-IN");
 
@@ -265,9 +273,7 @@ let items = [];
 try{
 
   const data = JSON.parse(
-    sessionStorage.getItem(
-      "99kickfreak-test-cart"
-    ) || "[]"
+    sessionStorage.getItem(CART_KEY) || "[]"
   );
 
   if(Array.isArray(data)){
@@ -290,7 +296,7 @@ const validCart =
 
     typeof p.id === "string" &&
 
-    p.id.length > 0 &&
+    uuidPattern.test(p.id) &&
 
     typeof p.name === "string" &&
 
@@ -320,6 +326,94 @@ const price = p =>
 const total = items.reduce(
   (sum,p) => sum + price(p)*p.qty,0
 );
+
+// Prepare validated cart request.
+
+const orderItems = items.map(p=>({
+
+  id:p.id.toLowerCase(),
+
+  colour:p.colour || "Standard",
+
+  size:String(p.size),
+
+  quantity:p.qty
+
+}));
+
+// Create a consistent cart signature.
+
+function cartSignature(cart){
+
+  return JSON.stringify(
+
+    cart.map(item => JSON.stringify([
+
+      String(item.id).toLowerCase(),
+
+      String(item.colour),
+
+      String(item.size),
+
+      Number(item.quantity)
+
+    ])).sort()
+
+  );
+
+}
+
+// Retain the same request ID during retries.
+
+function getRequestId(){
+
+  const signature = cartSignature(orderItems);
+
+  let previous = null;
+
+  try{
+
+    previous = JSON.parse(
+      sessionStorage.getItem(REQUEST_KEY) || "null"
+    );
+
+  }catch(e){}
+
+  if(
+
+    previous &&
+
+    previous.signature === signature &&
+
+    typeof previous.requestId === "string" &&
+
+    uuidPattern.test(previous.requestId)
+
+  ){
+
+    return previous.requestId;
+
+  }
+
+  const requestId = crypto.randomUUID();
+
+  sessionStorage.setItem(
+
+    REQUEST_KEY,
+
+    JSON.stringify({
+
+      requestId,
+
+      signature
+
+    })
+
+  );
+
+  return requestId;
+
+}
 
 for(const p of items){
 
@@ -417,28 +511,22 @@ document.getElementById("orderForm")
   result.style.color = "#151515";
 
   result.textContent =
-    "Checking products, colours, sizes and prices.";
+    "Checking products, prices and existing orders.";
 
   try{
 
     await requireOwner();
 
-    const orderItems = items.map(p=>({
-
-      id:p.id,
-
-      colour:p.colour || "Standard",
-
-      size:String(p.size),
-
-      quantity:p.qty
-
-    }));
+    const requestId = getRequestId();
 
     const data = await invokeFunction(
       "razorpay-test-payment",
       {
+
+        requestId:requestId,
+
         items:orderItems
+
       }
     );
 
@@ -454,6 +542,12 @@ document.getElementById("orderForm")
 
       data.moneyCharged !== 0 ||
 
+      data.orderSaved !== true ||
+
+      data.requestId !== requestId ||
+
+      typeof data.duplicate !== "boolean" ||
+
       !data.orderId ||
 
       !Number.isSafeInteger(data.total) ||
@@ -466,12 +560,17 @@ document.getElementById("orderForm")
 
       data.currency !== "INR" ||
 
-      data.amountInPaise !== total*100
+      data.amountInPaise !== total*100 ||
+
+      !Array.isArray(data.items) ||
+
+      cartSignature(data.items) !==
+        cartSignature(orderItems)
 
     ){
 
       throw new Error(
-        "Order validation failed. No payment was created."
+        "Order confirmation could not be verified. Retry using the same request."
       );
 
     }
@@ -490,13 +589,21 @@ document.getElementById("orderForm")
 
     const heading = document.createElement("strong");
 
-    heading.textContent =
-      "✓ Simulated order created successfully!";
+    heading.textContent = data.duplicate
+
+      ? "✓ Existing order recovered successfully!"
+
+      : "✓ Simulated order saved successfully!";
 
     const details = document.createElement("p");
 
     details.textContent =
       "Order ID: " + data.orderId;
+
+    const requestDetails = document.createElement("p");
+
+    requestDetails.textContent =
+      "Request ID: " + data.requestId;
 
     const amount = document.createElement("p");
 
@@ -508,22 +615,47 @@ document.getElementById("orderForm")
     delivery.textContent =
       "Delivery: FREE";
 
+    const protection = document.createElement("p");
+
+    protection.textContent = data.duplicate
+
+      ? "Duplicate request detected. No extra order created."
+
+      : "Order saved with unique request ID.";
+
+    const status = document.createElement("p");
+
+    status.textContent =
+      "Order status: " + data.orderStatus;
+
     const notice = document.createElement("p");
 
     notice.textContent =
       "Simulation only. No real payment created. No money charged.";
 
     result.append(
+
       heading,
+
       details,
+
+      requestDetails,
+
       amount,
+
       delivery,
+
+      protection,
+
+      status,
+
       notice
+
     );
 
-    sessionStorage.removeItem(
-      "99kickfreak-test-cart"
-    );
+    sessionStorage.removeItem(CART_KEY);
+
+    sessionStorage.removeItem(REQUEST_KEY);
 
     pay.textContent = "Simulation Successful ✓";
 
@@ -533,6 +665,9 @@ document.getElementById("orderForm")
 
     result.textContent =
       error.message || "Unable to validate order.";
+
+    // Keep the request ID so retries cannot
+    // create another order for the same request.
 
   }finally{
 
