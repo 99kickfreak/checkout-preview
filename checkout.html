@@ -913,7 +913,7 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     ]);
     sessionStorage.removeItem(CART_KEY);
     sessionStorage.removeItem("99kickfreak-checkout-coupon");
-    if(couponCode) sessionStorage.removeItem("99kickfreak-sandbox-reward");
+    if(couponCode){sessionStorage.removeItem("99kickfreak-sandbox-reward");sessionStorage.removeItem("99kickfreak-quiz-reward");}
     sessionStorage.removeItem(REQUEST_KEY);
     sessionStorage.removeItem(VERIFY_KEY);
     pay.textContent = "Test Payment Verified";
