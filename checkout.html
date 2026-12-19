@@ -290,7 +290,7 @@ a{color:#151515}
 <div id="items"></div>
 
 <p>
-  <a href="index.html">← Return to shop</a>
+  <a href="/">← Return to shop</a>
 </p>
 
 <div class="line">
@@ -491,10 +491,15 @@ if(!validCart){
 const price = p =>
   p.type === "Premium" ? 1799 : 1199;
 
-const total = items.reduce(
+const subtotal = items.reduce(
   (sum,p) => sum + price(p)*p.qty,0
 );
 
+let reward=null;
+try { reward=JSON.parse(sessionStorage.getItem("99kickfreak-checkout-coupon")||"null"); } catch {}
+const couponCode=reward?.coupon==="VIP400SANDBOX" && uuidPattern.test(reward?.session_id||"") && subtotal>=2000 ? reward.coupon : null;
+const discount=couponCode?400:0;
+const total=subtotal-discount;
 const orderItems = items.map(p=>({
 
   id:p.id.toLowerCase(),
@@ -530,7 +535,7 @@ function cartSignature(cart){
 function getRequestId(){
 
   const signature =
-    cartSignature(orderItems);
+    JSON.stringify([cartSignature(orderItems),couponCode,couponCode?reward.session_id:null]);
 
   let previous = null;
 
@@ -653,7 +658,8 @@ if(!items.length){
 }
 
 document.getElementById("subtotal")
-  .textContent = money(total);
+  .textContent = money(subtotal);
+if(discount){const row=document.createElement("div");row.className="line";row.textContent="Sandbox coupon discount: −"+money(discount);document.getElementById("total").parentElement.before(row);}
 
 document.getElementById("total")
   .textContent = money(total);
@@ -736,7 +742,8 @@ async function createOrder(){
 
       requestId,
 
-      items:orderItems
+      items:orderItems,
+      ...(couponCode?{couponCode,quizSessionId:reward.session_id}:{})
 
     }
 
@@ -768,7 +775,8 @@ async function createOrder(){
 
     data.total !== total ||
 
-    data.subtotal !== total ||
+    data.subtotal !== subtotal ||
+    (couponCode && (data.discount !== discount || data.couponCode !== couponCode)) ||
 
     data.delivery !== 0 ||
 
@@ -832,6 +840,7 @@ async function verifyPayment(orderId, details){
   });
   if (!data || data.mode !== "TEST" || data.paymentVerified !== true ||
       data.orderId !== orderId || data.paymentId !== details.razorpay_payment_id ||
+      (couponCode && (data.couponRedeemed !== true || data.couponCode !== couponCode || data.discount !== discount)) ||
       data.amountPaise !== total*100 || data.currency !== "INR" ||
       data.moneyCharged !== 0 || data.actualStockDeducted !== false) {
     throw new Error("Sandbox verification response mismatch.");
@@ -903,6 +912,8 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
       "No real shipment created."
     ]);
     sessionStorage.removeItem(CART_KEY);
+    sessionStorage.removeItem("99kickfreak-checkout-coupon");
+    if(couponCode) sessionStorage.removeItem("99kickfreak-sandbox-reward");
     sessionStorage.removeItem(REQUEST_KEY);
     sessionStorage.removeItem(VERIFY_KEY);
     pay.textContent = "Test Payment Verified";
@@ -916,7 +927,7 @@ document.getElementById("orderForm").addEventListener("submit", async e => {
     amount.textContent = "Total: " + money(total) + " · Free simulated delivery";
     confirmation.append(amount);
     const link = document.createElement("a");
-    link.href = "index.html";
+    link.href = "/";
     link.textContent = "Continue Shopping";
     link.style.cssText = "display:block;text-align:center;background:#d7ff57;padding:17px;border-radius:7px;font-weight:bold;text-decoration:none";
     const emailPreview = document.createElement("details");
